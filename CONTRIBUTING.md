@@ -1,0 +1,38 @@
+# Đóng góp cho osmvn
+
+Cảm ơn bạn đã muốn giúp. Issue và pull request viết tiếng Việt hoặc tiếng Anh đều được.
+
+## Sửa hoặc bổ sung tên đảo
+
+1. Sửa bảng trong `tools/build_data.py`. Mỗi dòng gồm: vùng, tên Việt, tên Anh, phiên âm, chữ Hán, vĩ độ, kinh độ, loại, tên khác.
+2. Chạy `python tools/build_data.py` để sinh lại dữ liệu và danh sách trong `docs/`.
+3. Mở pull request **kèm nguồn**.
+
+Thứ tự ưu tiên của nguồn: văn bản và bản đồ của cơ quan Nhà nước Việt Nam, sau đó là tài liệu học thuật, rồi đến Wikipedia và OSM.
+
+Không sửa trực tiếp `places.json`, vì file này được sinh tự động.
+
+## Sửa code
+
+```bash
+git clone https://github.com/linh-zcoder/vietnam-osm-toolkit && cd vietnam-osm-toolkit
+python -m venv .venv && . .venv/bin/activate
+pip install -e ".[dev]"
+pytest
+```
+
+- Mỗi lỗi được sửa cần một test dựng lại lỗi đó. Tốt nhất là dùng thẻ thật lấy từ OSM.
+- Luật mới đặt ở `rules.py`, phần đọc ghi file ở `engine.py`.
+- Chạy `fix` hai lần liên tiếp phải cho kết quả như nhau.
+- Ghi thay đổi vào `CHANGELOG.md`.
+
+## Sửa trên OSM hay sửa ở đây?
+
+Lỗi thực tế như vị trí, hình dạng hay lỗi chính tả nên sửa thẳng trên OpenStreetMap để mọi người cùng hưởng. Đừng sửa OSM chỉ để đổi cách thể hiện chủ quyền: cộng đồng OSM vẽ theo [kiểm soát thực tế](https://wiki.openstreetmap.org/wiki/Disputed_territories) và sẽ hoàn tác. `osmvn` có mặt để lo phần đó.
+
+## Phát hành (dành cho người quản lý)
+
+1. Đổi phiên bản trong `pyproject.toml` và `src/osmvn/__init__.py`, cập nhật `CHANGELOG.md`.
+2. Tạo tag `vX.Y.Z` rồi đẩy lên. Workflow `release.yml` sẽ build và đăng lên PyPI.
+
+Lần đầu cần khai báo [trusted publisher](https://docs.pypi.org/trusted-publishers/) trên PyPI: project `osmvn`, owner `linh-zcoder`, repo `vietnam-osm-toolkit`, workflow `release.yml`, environment `pypi`.

@@ -1,0 +1,230 @@
+{
+ "_comment": "34 đơn vị cấp tỉnh theo NQ 202/2025/QH15, cập nhật 3 thành phố thành lập trong năm 2026",
+ "provinces": [
+  {
+   "name": "Hà Nội",
+   "type": "Thành phố",
+   "merged": []
+  },
+  {
+   "name": "Huế",
+   "type": "Thành phố",
+   "merged": []
+  },
+  {
+   "name": "Hải Phòng",
+   "type": "Thành phố",
+   "merged": [
+    "Hải Dương"
+   ]
+  },
+  {
+   "name": "Đà Nẵng",
+   "type": "Thành phố",
+   "merged": [
+    "Quảng Nam"
+   ]
+  },
+  {
+   "name": "Hồ Chí Minh",
+   "type": "Thành phố",
+   "merged": [
+    "Bình Dương",
+    "Bà Rịa - Vũng Tàu"
+   ]
+  },
+  {
+   "name": "Cần Thơ",
+   "type": "Thành phố",
+   "merged": [
+    "Sóc Trăng",
+    "Hậu Giang"
+   ]
+  },
+  {
+   "name": "Đồng Nai",
+   "type": "Thành phố",
+   "merged": [
+    "Bình Phước"
+   ],
+   "city_since": "2026-04-30"
+  },
+  {
+   "name": "Quảng Ninh",
+   "type": "Thành phố",
+   "merged": [],
+   "city_since": "2026-09-01"
+  },
+  {
+   "name": "Bắc Ninh",
+   "type": "Thành phố",
+   "merged": [
+    "Bắc Giang"
+   ],
+   "city_since": "2026-09-20"
+  },
+  {
+   "name": "Lai Châu",
+   "type": "Tỉnh",
+   "merged": []
+  },
+  {
+   "name": "Điện Biên",
+   "type": "Tỉnh",
+   "merged": []
+  },
+  {
+   "name": "Sơn La",
+   "type": "Tỉnh",
+   "merged": []
+  },
+  {
+   "name": "Lạng Sơn",
+   "type": "Tỉnh",
+   "merged": []
+  },
+  {
+   "name": "Thanh Hóa",
+   "type": "Tỉnh",
+   "merged": []
+  },
+  {
+   "name": "Nghệ An",
+   "type": "Tỉnh",
+   "merged": []
+  },
+  {
+   "name": "Hà Tĩnh",
+   "type": "Tỉnh",
+   "merged": []
+  },
+  {
+   "name": "Cao Bằng",
+   "type": "Tỉnh",
+   "merged": []
+  },
+  {
+   "name": "Tuyên Quang",
+   "type": "Tỉnh",
+   "merged": [
+    "Hà Giang"
+   ]
+  },
+  {
+   "name": "Lào Cai",
+   "type": "Tỉnh",
+   "merged": [
+    "Yên Bái"
+   ]
+  },
+  {
+   "name": "Thái Nguyên",
+   "type": "Tỉnh",
+   "merged": [
+    "Bắc Kạn"
+   ]
+  },
+  {
+   "name": "Phú Thọ",
+   "type": "Tỉnh",
+   "merged": [
+    "Vĩnh Phúc",
+    "Hòa Bình"
+   ]
+  },
+  {
+   "name": "Hưng Yên",
+   "type": "Tỉnh",
+   "merged": [
+    "Thái Bình"
+   ]
+  },
+  {
+   "name": "Ninh Bình",
+   "type": "Tỉnh",
+   "merged": [
+    "Hà Nam",
+    "Nam Định"
+   ]
+  },
+  {
+   "name": "Quảng Trị",
+   "type": "Tỉnh",
+   "merged": [
+    "Quảng Bình"
+   ]
+  },
+  {
+   "name": "Quảng Ngãi",
+   "type": "Tỉnh",
+   "merged": [
+    "Kon Tum"
+   ]
+  },
+  {
+   "name": "Gia Lai",
+   "type": "Tỉnh",
+   "merged": [
+    "Bình Định"
+   ]
+  },
+  {
+   "name": "Khánh Hòa",
+   "type": "Tỉnh",
+   "merged": [
+    "Ninh Thuận"
+   ]
+  },
+  {
+   "name": "Lâm Đồng",
+   "type": "Tỉnh",
+   "merged": [
+    "Đắk Nông",
+    "Bình Thuận"
+   ]
+  },
+  {
+   "name": "Đắk Lắk",
+   "type": "Tỉnh",
+   "merged": [
+    "Phú Yên"
+   ]
+  },
+  {
+   "name": "Tây Ninh",
+   "type": "Tỉnh",
+   "merged": [
+    "Long An"
+   ]
+  },
+  {
+   "name": "Vĩnh Long",
+   "type": "Tỉnh",
+   "merged": [
+    "Bến Tre",
+    "Trà Vinh"
+   ]
+  },
+  {
+   "name": "Đồng Tháp",
+   "type": "Tỉnh",
+   "merged": [
+    "Tiền Giang"
+   ]
+  },
+  {
+   "name": "Cà Mau",
+   "type": "Tỉnh",
+   "merged": [
+    "Bạc Liêu"
+   ]
+  },
+  {
+   "name": "An Giang",
+   "type": "Tỉnh",
+   "merged": [
+    "Kiên Giang"
+   ]
+  }
+ ]
+}

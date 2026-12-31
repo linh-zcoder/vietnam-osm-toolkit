@@ -1,0 +1,6 @@
+*.pbf
+*.part
+__pycache__/
+dist/
+.pytest_cache/
+*.csv

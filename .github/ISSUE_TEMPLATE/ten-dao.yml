@@ -1,0 +1,20 @@
+name: Tên đảo sai hoặc thiếu
+description: Báo tên đảo, đá, bãi cần sửa hoặc bổ sung
+title: "[Tên] "
+labels: [data]
+body:
+  - type: input
+    id: current
+    attributes: {label: Tên hiện tại, description: Tên lib đang hiện hoặc tên quốc tế}
+    validations: {required: true}
+  - type: input
+    id: proposed
+    attributes: {label: Tên đề xuất}
+    validations: {required: true}
+  - type: input
+    id: location
+    attributes: {label: Toạ độ hoặc liên kết OSM}
+  - type: textarea
+    id: source
+    attributes: {label: Nguồn, description: "Văn bản, bản đồ hoặc liên kết. Ưu tiên nguồn của cơ quan Nhà nước."}
+    validations: {required: true}

@@ -1,0 +1,2047 @@
+{
+ "features": [
+  {
+   "zone": "hoang_sa",
+   "vi": "Quần đảo Hoàng Sa",
+   "en": "Paracel Islands",
+   "pinyin": [
+    "Xisha Qundao",
+    "Xisha Islands"
+   ],
+   "han": [
+    "西沙群岛",
+    "西沙群島"
+   ],
+   "lat": 15.95,
+   "lon": 112.05,
+   "place": "archipelago",
+   "aliases": [
+    "Hoàng Sa",
+    "Paracel"
+   ],
+   "label": "Quần đảo Hoàng Sa (Việt Nam)",
+   "wikidata": "Q274388"
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Quần đảo Trường Sa",
+   "en": "Spratly Islands",
+   "pinyin": [
+    "Nansha Qundao",
+    "Nansha Islands"
+   ],
+   "han": [
+    "南沙群岛",
+    "南沙群島"
+   ],
+   "lat": 9.6,
+   "lon": 113.4,
+   "place": "archipelago",
+   "aliases": [
+    "Trường Sa",
+    "Spratly",
+    "Spratlys",
+    "Kalayaan"
+   ],
+   "label": "Quần đảo Trường Sa (Việt Nam)",
+   "wikidata": "Q215664"
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Phú Lâm",
+   "en": "Woody Island",
+   "pinyin": [
+    "Yongxing Dao"
+   ],
+   "han": [
+    "永兴岛",
+    "永興島"
+   ],
+   "lat": 16.834444,
+   "lon": 112.3375,
+   "place": "island",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Đá",
+   "en": "Rocky Island",
+   "pinyin": [
+    "Shi Dao",
+    "Shidao"
+   ],
+   "han": [
+    "石岛",
+    "石島"
+   ],
+   "lat": 16.844444,
+   "lon": 112.347222,
+   "place": "islet",
+   "aliases": [
+    "Hòn Đá"
+   ]
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Tây",
+   "en": "West Sand",
+   "pinyin": [
+    "Xi Shazhou"
+   ],
+   "han": [
+    "西沙洲"
+   ],
+   "lat": 16.9775,
+   "lon": 112.211944,
+   "place": "islet",
+   "aliases": [
+    "Cồn Cát Tây"
+   ]
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Cây",
+   "en": "Tree Island",
+   "pinyin": [
+    "Zhaoshu Dao",
+    "Zhaoshudao"
+   ],
+   "han": [
+    "赵述岛",
+    "趙述島"
+   ],
+   "lat": 16.98,
+   "lon": 112.271111,
+   "place": "islet",
+   "aliases": [
+    "Đảo Cù Mộc"
+   ]
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Bắc",
+   "en": "North Island",
+   "pinyin": [
+    "Bei Dao"
+   ],
+   "han": [
+    "北岛",
+    "北島"
+   ],
+   "lat": 16.963889,
+   "lon": 112.309444,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Trung",
+   "en": "Middle Island",
+   "pinyin": [
+    "Zhong Dao"
+   ],
+   "han": [
+    "中岛",
+    "中島"
+   ],
+   "lat": 16.955,
+   "lon": 112.324444,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Nam",
+   "en": "South Island",
+   "pinyin": [
+    "Nan Dao"
+   ],
+   "han": [
+    "南岛",
+    "南島"
+   ],
+   "lat": 16.946389,
+   "lon": 112.334444,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Cồn Cát Bắc",
+   "en": "North Sand",
+   "pinyin": [
+    "Bei Shazhou"
+   ],
+   "han": [
+    "北沙洲"
+   ],
+   "lat": 16.937778,
+   "lon": 112.341667,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Cồn Cát Trung",
+   "en": "Middle Sand",
+   "pinyin": [
+    "Zhong Shazhou"
+   ],
+   "han": [
+    "中沙洲"
+   ],
+   "lat": 16.934167,
+   "lon": 112.343611,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Cồn Cát Nam",
+   "en": "South Sand",
+   "pinyin": [
+    "Nan Shazhou"
+   ],
+   "han": [
+    "南沙洲"
+   ],
+   "lat": 16.929167,
+   "lon": 112.345833,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Bãi Bình Sơn",
+   "en": "Iltis Bank",
+   "pinyin": [
+    "Yinshuo Tan",
+    "Yin Shuo Tan"
+   ],
+   "han": [
+    "银砾滩",
+    "银铄滩"
+   ],
+   "lat": 16.766667,
+   "lon": 112.216667,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Quang Ảnh",
+   "en": "Money Island",
+   "pinyin": [
+    "Jinyin Dao"
+   ],
+   "han": [
+    "金银岛",
+    "金銀島"
+   ],
+   "lat": 16.447778,
+   "lon": 111.508333,
+   "place": "islet",
+   "aliases": [
+    "Đảo Vĩnh Lạc"
+   ]
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đá Hải Sâm",
+   "en": "Antelope Reef",
+   "pinyin": [
+    "Lingyang Jiao"
+   ],
+   "han": [
+    "羚羊礁"
+   ],
+   "lat": 16.463889,
+   "lon": 111.588889,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Hữu Nhật",
+   "en": "Robert Island",
+   "pinyin": [
+    "Ganquan Dao"
+   ],
+   "han": [
+    "甘泉岛",
+    "甘泉島"
+   ],
+   "lat": 16.505556,
+   "lon": 111.585278,
+   "place": "islet",
+   "aliases": [
+    "Đảo Cam Tuyền"
+   ]
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Hoàng Sa",
+   "en": "Pattle Island",
+   "pinyin": [
+    "Shanhu Dao"
+   ],
+   "han": [
+    "珊瑚岛",
+    "珊瑚島"
+   ],
+   "lat": 16.533889,
+   "lon": 111.606944,
+   "place": "island",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Ốc Hoa",
+   "en": "",
+   "pinyin": [
+    "Quanfu Dao"
+   ],
+   "han": [
+    "全富岛",
+    "全富島"
+   ],
+   "lat": 16.574722,
+   "lon": 111.673333,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Bãi Xà Cừ",
+   "en": "Observation Bank",
+   "pinyin": [
+    "Yin Yu",
+    "Yinyu"
+   ],
+   "han": [
+    "银屿",
+    "銀嶼"
+   ],
+   "lat": 16.580556,
+   "lon": 111.708333,
+   "place": "islet",
+   "aliases": [
+    "Cồn Quan Sát",
+    "Silver Islet"
+   ]
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Ba Ba",
+   "en": "",
+   "pinyin": [
+    "Yagong Dao"
+   ],
+   "han": [
+    "鸭公岛",
+    "鴨公島"
+   ],
+   "lat": 16.566667,
+   "lon": 111.686389,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Duy Mộng",
+   "en": "Drummond Island",
+   "pinyin": [
+    "Jinqing Dao"
+   ],
+   "han": [
+    "晋卿岛",
+    "晉卿島"
+   ],
+   "lat": 16.463889,
+   "lon": 111.741667,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Quang Hòa",
+   "en": "Duncan Island",
+   "pinyin": [
+    "Chenhang Dao"
+   ],
+   "han": [
+    "琛航岛",
+    "琛航島"
+   ],
+   "lat": 16.451389,
+   "lon": 111.7125,
+   "place": "island",
+   "aliases": [
+    "Đảo Quang Hòa Đông"
+   ]
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Quang Hòa Tây",
+   "en": "Palm Island",
+   "pinyin": [
+    "Guangjin Dao"
+   ],
+   "han": [
+    "广金岛",
+    "廣金島"
+   ],
+   "lat": 16.451111,
+   "lon": 111.701944,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Bãi Châu Nhai",
+   "en": "Bremen Bank",
+   "pinyin": [
+    "Binmei Tan"
+   ],
+   "han": [
+    "滨湄滩",
+    "濱湄灘"
+   ],
+   "lat": 16.333333,
+   "lon": 112.427778,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Bãi Quảng Nghĩa",
+   "en": "Jehangire Bank",
+   "pinyin": [
+    "Zhanhan Tan"
+   ],
+   "han": [
+    "湛涵滩",
+    "湛涵灘"
+   ],
+   "lat": 16.327778,
+   "lon": 112.686111,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Bãi Thủy Tề",
+   "en": "Neptuna Bank",
+   "pinyin": [
+    "Beibian Lang"
+   ],
+   "han": [
+    "北边廊",
+    "北邊廊"
+   ],
+   "lat": 16.513889,
+   "lon": 112.545,
+   "place": "shoal",
+   "aliases": [
+    "Neptuna Banks"
+   ]
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Hòn Tháp",
+   "en": "Pyramid Rock",
+   "pinyin": [
+    "Gaojian Shi"
+   ],
+   "han": [
+    "高尖石"
+   ],
+   "lat": 16.576944,
+   "lon": 112.642222,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Linh Côn",
+   "en": "Lincoln Island",
+   "pinyin": [
+    "Dong Dao"
+   ],
+   "han": [
+    "东岛",
+    "東島"
+   ],
+   "lat": 16.661111,
+   "lon": 112.735556,
+   "place": "island",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đá Lồi",
+   "en": "Discovery Reef",
+   "pinyin": [
+    "Huaguang Jiao"
+   ],
+   "han": [
+    "华光礁",
+    "華光礁"
+   ],
+   "lat": 16.231111,
+   "lon": 111.693056,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Bạch Quy",
+   "en": "Passu Keah",
+   "pinyin": [
+    "Panshi Yu"
+   ],
+   "han": [
+    "盘石屿",
+    "盤石嶼"
+   ],
+   "lat": 16.056667,
+   "lon": 111.761667,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Bãi Ốc Tai Voi",
+   "en": "Herald Bank",
+   "pinyin": [
+    "Songtao Tan"
+   ],
+   "han": [
+    "嵩焘滩",
+    "嵩燾灘"
+   ],
+   "lat": 15.716667,
+   "lon": 112.216667,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đá Bông Bay",
+   "en": "Bombay Reef",
+   "pinyin": [
+    "Langhua Jiao"
+   ],
+   "han": [
+    "浪花礁"
+   ],
+   "lat": 16.044722,
+   "lon": 112.518333,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đá Chim Én",
+   "en": "Vuladdore Reef",
+   "pinyin": [
+    "Yuzhuo Jiao"
+   ],
+   "han": [
+    "玉琢礁"
+   ],
+   "lat": 16.347222,
+   "lon": 112.025,
+   "place": "reef",
+   "aliases": [
+    "Đá Chim Yến"
+   ]
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Bãi Gò Nổi",
+   "en": "Dido Bank",
+   "pinyin": [
+    "Xidu Tan"
+   ],
+   "han": [
+    "西渡滩",
+    "西渡灘"
+   ],
+   "lat": 16.816667,
+   "lon": 112.883333,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đá Bắc",
+   "en": "North Reef",
+   "pinyin": [
+    "Bei Jiao"
+   ],
+   "han": [
+    "北礁"
+   ],
+   "lat": 17.090278,
+   "lon": 111.503611,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Đảo Tri Tôn",
+   "en": "Triton Island",
+   "pinyin": [
+    "Zhongjian Dao"
+   ],
+   "han": [
+    "中建岛",
+    "中建島"
+   ],
+   "lat": 15.783333,
+   "lon": 111.2,
+   "place": "island",
+   "aliases": []
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Nhóm An Vĩnh",
+   "en": "Amphitrite Group",
+   "pinyin": [
+    "Xuande Qundao"
+   ],
+   "han": [
+    "宣德群岛",
+    "宣德群島",
+    "宣德環礁"
+   ],
+   "lat": 16.883333,
+   "lon": 112.283333,
+   "place": "archipelago",
+   "aliases": [
+    "Nhóm Tuyên Đức"
+   ]
+  },
+  {
+   "zone": "hoang_sa",
+   "vi": "Nhóm Lưỡi Liềm",
+   "en": "Crescent Group",
+   "pinyin": [
+    "Yongle Qundao"
+   ],
+   "han": [
+    "永乐群岛",
+    "永樂群島",
+    "永樂環礁"
+   ],
+   "lat": 16.5,
+   "lon": 111.666667,
+   "place": "archipelago",
+   "aliases": [
+    "Nhóm Nguyệt Thiềm"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Song Tử Đông",
+   "en": "Northeast Cay",
+   "pinyin": [
+    "Beizi Dao"
+   ],
+   "han": [
+    "北子岛",
+    "北子島"
+   ],
+   "lat": 11.454444,
+   "lon": 114.355556,
+   "place": "island",
+   "aliases": [
+    "Parola"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Song Tử Tây",
+   "en": "Southwest Cay",
+   "pinyin": [
+    "Nanzi Dao"
+   ],
+   "han": [
+    "南子岛",
+    "南子島"
+   ],
+   "lat": 11.430278,
+   "lon": 114.331111,
+   "place": "island",
+   "aliases": [
+    "Pugad"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Nam",
+   "en": "South Reef",
+   "pinyin": [
+    "Nailuo Jiao"
+   ],
+   "han": [
+    "奈罗礁",
+    "奈羅礁"
+   ],
+   "lat": 11.385278,
+   "lon": 114.301667,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Bắc",
+   "en": "North Reef",
+   "pinyin": [
+    "Gongshi Jiao"
+   ],
+   "han": [
+    "贡士礁",
+    "貢士礁"
+   ],
+   "lat": 11.461944,
+   "lon": 114.3925,
+   "place": "reef",
+   "aliases": [
+    "North Danger Reef North"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Đinh Ba",
+   "en": "Trident Shoal",
+   "pinyin": [
+    "Yongdeng Ansha"
+   ],
+   "han": [
+    "永登暗沙"
+   ],
+   "lat": 11.456667,
+   "lon": 114.675556,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Núi Cầu",
+   "en": "Lys Shoal",
+   "pinyin": [
+    "Lesi Ansha"
+   ],
+   "han": [
+    "乐斯暗沙",
+    "樂斯暗沙"
+   ],
+   "lat": 11.3475,
+   "lon": 114.604167,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Thị Tứ",
+   "en": "Thitu Island",
+   "pinyin": [
+    "Zhongye Dao"
+   ],
+   "han": [
+    "中业岛",
+    "中業島"
+   ],
+   "lat": 11.055,
+   "lon": 114.285833,
+   "place": "island",
+   "aliases": [
+    "Pag-asa",
+    "Pag-asa Island",
+    "Pagasa Island"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Xu Bi",
+   "en": "Subi Reef",
+   "pinyin": [
+    "Zhubi Jiao",
+    "Zhubi Dao"
+   ],
+   "han": [
+    "渚碧礁",
+    "渚碧岛"
+   ],
+   "lat": 10.925,
+   "lon": 114.083333,
+   "place": "reef",
+   "aliases": [
+    "Đá Su Bi",
+    "Zamora Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Bến Lạc",
+   "en": "West York Island",
+   "pinyin": [
+    "Xiyue Dao"
+   ],
+   "han": [
+    "西月岛",
+    "西月島"
+   ],
+   "lat": 11.084444,
+   "lon": 115.025278,
+   "place": "island",
+   "aliases": [
+    "Đảo Dừa",
+    "Likas Island"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Cá Nhám",
+   "en": "Irving Reef",
+   "pinyin": [
+    "Huoai Jiao"
+   ],
+   "han": [
+    "火艾礁"
+   ],
+   "lat": 10.874444,
+   "lon": 114.918889,
+   "place": "reef",
+   "aliases": [
+    "Balagtas Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Loại Ta",
+   "en": "Loaita Island",
+   "pinyin": [
+    "Nanyue Dao"
+   ],
+   "han": [
+    "南钥岛",
+    "南鑰島"
+   ],
+   "lat": 10.668889,
+   "lon": 114.423611,
+   "place": "island",
+   "aliases": [
+    "Kota Island"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Loại Ta Tây",
+   "en": "Loaita Cay",
+   "pinyin": [
+    "Nanyao Shazhou"
+   ],
+   "han": [
+    "南钥沙洲",
+    "南鑰沙洲"
+   ],
+   "lat": 10.728333,
+   "lon": 114.351111,
+   "place": "islet",
+   "aliases": [
+    "Panata Island"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá An Nhơn",
+   "en": "Lankiam Cay",
+   "pinyin": [
+    "Yangxin Shazhou"
+   ],
+   "han": [
+    "杨信沙洲",
+    "楊信沙洲"
+   ],
+   "lat": 10.710833,
+   "lon": 114.533889,
+   "place": "islet",
+   "aliases": [
+    "Kota Cay"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Ba Bình",
+   "en": "Itu Aba",
+   "pinyin": [
+    "Taiping Dao"
+   ],
+   "han": [
+    "太平岛",
+    "太平島"
+   ],
+   "lat": 10.377778,
+   "lon": 114.365,
+   "place": "island",
+   "aliases": [
+    "Đảo Thái Bình",
+    "Itu Aba Island",
+    "Taiping Island",
+    "Ligaw Island"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Bàn Than",
+   "en": "Zhongzhou Reef",
+   "pinyin": [
+    "Zhongzhou Jiao"
+   ],
+   "han": [
+    "中洲礁"
+   ],
+   "lat": 10.387222,
+   "lon": 114.413611,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Hợp",
+   "en": "Hopps Reef",
+   "pinyin": [
+    "Lusha Jiao"
+   ],
+   "han": [
+    "鲁沙礁",
+    "魯沙礁"
+   ],
+   "lat": 10.251111,
+   "lon": 115.366944,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Phật Tự",
+   "en": "Hardy Reef",
+   "pinyin": [
+    "Banlu Jiao"
+   ],
+   "han": [
+    "半路礁"
+   ],
+   "lat": 10.123056,
+   "lon": 116.143333,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Khúc Giác",
+   "en": "Iroquois Reef",
+   "pinyin": [
+    "Houteng Jiao"
+   ],
+   "han": [
+    "鲎藤礁",
+    "鱟藤礁"
+   ],
+   "lat": 10.626944,
+   "lon": 116.176389,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Long Điền",
+   "en": "Boxall Reef",
+   "pinyin": [
+    "Niuchelun Jiao"
+   ],
+   "han": [
+    "牛车轮礁",
+    "牛車輪礁"
+   ],
+   "lat": 9.601389,
+   "lon": 116.166111,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Cái Mép",
+   "en": "Bombay Shoal",
+   "pinyin": [
+    "Pengbo Ansha"
+   ],
+   "han": [
+    "蓬勃暗沙"
+   ],
+   "lat": 9.4575,
+   "lon": 116.926667,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Đồi Mồi",
+   "en": "Royal Captain Shoal",
+   "pinyin": [
+    "Jianzhang Jiao"
+   ],
+   "han": [
+    "舰长礁",
+    "艦長礁"
+   ],
+   "lat": 9.045556,
+   "lon": 116.663333,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Men Di",
+   "en": "Menzies Reef",
+   "pinyin": [
+    "Mengzi Jiao"
+   ],
+   "han": [
+    "蒙自礁"
+   ],
+   "lat": 11.150833,
+   "lon": 114.796667,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Sác Lốt",
+   "en": "Royal Charlotte Reef",
+   "pinyin": [
+    "Huanglu Jiao"
+   ],
+   "han": [
+    "皇路礁"
+   ],
+   "lat": 6.943333,
+   "lon": 113.580278,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Sơn Ca",
+   "en": "Sand Cay",
+   "pinyin": [
+    "Dunqian Shazhou"
+   ],
+   "han": [
+    "敦谦沙洲",
+    "敦謙沙洲"
+   ],
+   "lat": 10.376111,
+   "lon": 114.48,
+   "place": "island",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Nam Yết",
+   "en": "Namyit Island",
+   "pinyin": [
+    "Hongxiu Dao"
+   ],
+   "han": [
+    "鸿庥岛",
+    "鴻庥島"
+   ],
+   "lat": 10.180278,
+   "lon": 114.360833,
+   "place": "island",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Núi Thị",
+   "en": "Petley Reef",
+   "pinyin": [
+    "Bolan Jiao"
+   ],
+   "han": [
+    "舶兰礁",
+    "舶蘭礁"
+   ],
+   "lat": 10.406111,
+   "lon": 114.583889,
+   "place": "reef",
+   "aliases": [
+    "Đá Thị"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Én Đất",
+   "en": "Eldad Reef",
+   "pinyin": [
+    "Anda Jiao"
+   ],
+   "han": [
+    "安达礁",
+    "安達礁"
+   ],
+   "lat": 10.343333,
+   "lon": 114.702778,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Ga Ven",
+   "en": "Gaven Reefs",
+   "pinyin": [
+    "Nanxun Jiao",
+    "Nanxun Dao"
+   ],
+   "han": [
+    "南薰礁",
+    "南薰岛"
+   ],
+   "lat": 10.190833,
+   "lon": 114.233889,
+   "place": "reef",
+   "aliases": [
+    "Gaven Reef",
+    "Gaven Reefs North"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Lớn",
+   "en": "Discovery Great Reef",
+   "pinyin": [
+    "Daxian Jiao"
+   ],
+   "han": [
+    "大现礁",
+    "大現礁"
+   ],
+   "lat": 10.058056,
+   "lon": 113.854444,
+   "place": "reef",
+   "aliases": [
+    "Great Discovery Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Nhỏ",
+   "en": "Discovery Small Reef",
+   "pinyin": [
+    "Xiaoxian Jiao"
+   ],
+   "han": [
+    "小现礁",
+    "小現礁"
+   ],
+   "lat": 9.998056,
+   "lon": 114.004444,
+   "place": "reef",
+   "aliases": [
+    "Small Discovery Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Sinh Tồn",
+   "en": "Sin Cowe Island",
+   "pinyin": [
+    "Jinghong Dao"
+   ],
+   "han": [
+    "景宏岛",
+    "景宏島"
+   ],
+   "lat": 9.879167,
+   "lon": 114.316667,
+   "place": "island",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Sinh Tồn Đông",
+   "en": "Grierson Reef",
+   "pinyin": [
+    "Ranqing Shazhou"
+   ],
+   "han": [
+    "染青沙洲"
+   ],
+   "lat": 9.9025,
+   "lon": 114.564167,
+   "place": "islet",
+   "aliases": [
+    "Sin Cowe East Island"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Gạc Ma",
+   "en": "Johnson South Reef",
+   "pinyin": [
+    "Chigua Jiao",
+    "Chigua Dao"
+   ],
+   "han": [
+    "赤瓜礁",
+    "赤瓜岛"
+   ],
+   "lat": 9.719167,
+   "lon": 114.282222,
+   "place": "reef",
+   "aliases": [
+    "Mabini Reef",
+    "Johnson Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Cô Lin",
+   "en": "Collins Reef",
+   "pinyin": [
+    "Guihan Jiao"
+   ],
+   "han": [
+    "鬼喊礁"
+   ],
+   "lat": 9.770556,
+   "lon": 114.2575,
+   "place": "reef",
+   "aliases": [
+    "Johnson North Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Len Đao",
+   "en": "Lansdowne Reef",
+   "pinyin": [
+    "Qiong Jiao"
+   ],
+   "han": [
+    "琼礁",
+    "瓊礁"
+   ],
+   "lat": 9.779167,
+   "lon": 114.37,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Tư Nghĩa",
+   "en": "Hughes Reef",
+   "pinyin": [
+    "Dongmen Jiao",
+    "Dongmen Dao"
+   ],
+   "han": [
+    "东门礁",
+    "東門礁",
+    "东门岛"
+   ],
+   "lat": 9.911111,
+   "lon": 114.497222,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Ken Nan",
+   "en": "McKennan Reef",
+   "pinyin": [
+    "Ximen Jiao"
+   ],
+   "han": [
+    "西门礁",
+    "西門礁"
+   ],
+   "lat": 9.896944,
+   "lon": 114.461111,
+   "place": "reef",
+   "aliases": [
+    "Kennan Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Ba Đầu",
+   "en": "Whitsun Reef",
+   "pinyin": [
+    "Niue Jiao"
+   ],
+   "han": [
+    "牛轭礁",
+    "牛軛礁"
+   ],
+   "lat": 9.991389,
+   "lon": 114.649167,
+   "place": "reef",
+   "aliases": [
+    "Julian Felipe Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Chữ Thập",
+   "en": "Fiery Cross Reef",
+   "pinyin": [
+    "Yongshu Jiao",
+    "Yongshu Dao"
+   ],
+   "han": [
+    "永暑礁",
+    "永暑岛"
+   ],
+   "lat": 9.616389,
+   "lon": 112.971111,
+   "place": "reef",
+   "aliases": [
+    "Kagitingan Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Châu Viên",
+   "en": "Cuarteron Reef",
+   "pinyin": [
+    "Huayang Jiao",
+    "Huayang Dao"
+   ],
+   "han": [
+    "华阳礁",
+    "華陽礁",
+    "华阳岛"
+   ],
+   "lat": 8.861944,
+   "lon": 112.837222,
+   "place": "reef",
+   "aliases": [
+    "Calderon Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Đông",
+   "en": "East Reef",
+   "pinyin": [
+    "Dong Jiao"
+   ],
+   "han": [
+    "东礁",
+    "東礁"
+   ],
+   "lat": 8.826111,
+   "lon": 112.595556,
+   "place": "reef",
+   "aliases": [
+    "East London Reef",
+    "London East Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Trường Sa Đông",
+   "en": "Central Reef",
+   "pinyin": [
+    "Zhong Jiao"
+   ],
+   "han": [
+    "中礁"
+   ],
+   "lat": 8.931389,
+   "lon": 112.349722,
+   "place": "islet",
+   "aliases": [
+    "Central London Reef",
+    "London Central Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Tây",
+   "en": "West Reef",
+   "pinyin": [
+    "Xi Jiao"
+   ],
+   "han": [
+    "西礁"
+   ],
+   "lat": 8.863056,
+   "lon": 112.223889,
+   "place": "reef",
+   "aliases": [
+    "West London Reef",
+    "London West Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Trường Sa",
+   "en": "Spratly Island",
+   "pinyin": [
+    "Nanwei Dao"
+   ],
+   "han": [
+    "南威岛",
+    "南威島"
+   ],
+   "lat": 8.645,
+   "lon": 111.919722,
+   "place": "island",
+   "aliases": [
+    "Đảo Trường Sa Lớn",
+    "Storm Island"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Lát",
+   "en": "Ladd Reef",
+   "pinyin": [
+    "Riji Jiao"
+   ],
+   "han": [
+    "日积礁",
+    "日積礁"
+   ],
+   "lat": 8.668056,
+   "lon": 111.674444,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Phan Vinh",
+   "en": "Pearson Reef",
+   "pinyin": [
+    "Bisheng Jiao"
+   ],
+   "han": [
+    "毕生礁",
+    "畢生礁"
+   ],
+   "lat": 8.9575,
+   "lon": 113.671111,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Tốc Tan",
+   "en": "Alison Reef",
+   "pinyin": [
+    "Liumen Jiao"
+   ],
+   "han": [
+    "六门礁",
+    "六門礁"
+   ],
+   "lat": 8.808056,
+   "lon": 113.984444,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Núi Le",
+   "en": "Cornwallis South Reef",
+   "pinyin": [
+    "Nanhua Jiao"
+   ],
+   "han": [
+    "南华礁",
+    "南華礁"
+   ],
+   "lat": 8.716944,
+   "lon": 114.1825,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Tiên Nữ",
+   "en": "Pigeon Reef",
+   "pinyin": [
+    "Wumie Jiao"
+   ],
+   "han": [
+    "无乜礁",
+    "無乜礁"
+   ],
+   "lat": 8.858889,
+   "lon": 114.656111,
+   "place": "reef",
+   "aliases": [
+    "Tennent Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Núi Môn",
+   "en": "Maralie Reef",
+   "pinyin": [
+    "Shipan Zai"
+   ],
+   "han": [
+    "石盘仔",
+    "石盤仔"
+   ],
+   "lat": 9.207222,
+   "lon": 113.663611,
+   "place": "reef",
+   "aliases": [
+    "Bittern Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo An Bang",
+   "en": "Amboyna Cay",
+   "pinyin": [
+    "Anbo Shazhou"
+   ],
+   "han": [
+    "安波沙洲"
+   ],
+   "lat": 7.893333,
+   "lon": 112.921111,
+   "place": "islet",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Thuyền Chài",
+   "en": "Barque Canada Reef",
+   "pinyin": [
+    "Bai Jiao"
+   ],
+   "han": [
+    "柏礁"
+   ],
+   "lat": 8.172222,
+   "lon": 113.306111,
+   "place": "reef",
+   "aliases": [
+    "Bãi Thuyền Chài"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Vành Khăn",
+   "en": "Mischief Reef",
+   "pinyin": [
+    "Meiji Jiao",
+    "Meiji Dao"
+   ],
+   "han": [
+    "美济礁",
+    "美濟礁",
+    "美济岛"
+   ],
+   "lat": 9.906389,
+   "lon": 115.536667,
+   "place": "reef",
+   "aliases": [
+    "Panganiban Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Cỏ Mây",
+   "en": "Second Thomas Shoal",
+   "pinyin": [
+    "Renai Jiao"
+   ],
+   "han": [
+    "仁爱礁",
+    "仁愛礁"
+   ],
+   "lat": 9.749167,
+   "lon": 115.863056,
+   "place": "reef",
+   "aliases": [
+    "Ayungin Shoal",
+    "Ayungin"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Suối Ngà",
+   "en": "First Thomas Shoal",
+   "pinyin": [
+    "Xinyi Jiao"
+   ],
+   "han": [
+    "信义礁",
+    "信義礁"
+   ],
+   "lat": 9.328333,
+   "lon": 115.931389,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Sa Bin",
+   "en": "Sabina Shoal",
+   "pinyin": [
+    "Xianbin Jiao"
+   ],
+   "han": [
+    "仙宾礁",
+    "仙賓礁"
+   ],
+   "lat": 9.758333,
+   "lon": 116.490833,
+   "place": "reef",
+   "aliases": [
+    "Escoda Shoal"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Trăng Khuyết",
+   "en": "Half Moon Shoal",
+   "pinyin": [
+    "Banyue Jiao"
+   ],
+   "han": [
+    "半月礁"
+   ],
+   "lat": 8.904444,
+   "lon": 116.275,
+   "place": "reef",
+   "aliases": [
+    "Hasa-Hasa Shoal"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Suối Ngọc",
+   "en": "Alicia Annie Reef",
+   "pinyin": [
+    "Xiane Jiao"
+   ],
+   "han": [
+    "仙娥礁"
+   ],
+   "lat": 9.378333,
+   "lon": 115.444722,
+   "place": "reef",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Vĩnh Viễn",
+   "en": "Nanshan Island",
+   "pinyin": [
+    "Mahuan Dao",
+    "Ma Huan Dao"
+   ],
+   "han": [
+    "马欢岛",
+    "馬歡島"
+   ],
+   "lat": 10.734167,
+   "lon": 115.803056,
+   "place": "islet",
+   "aliases": [
+    "Lawak Island"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đảo Bình Nguyên",
+   "en": "Flat Island",
+   "pinyin": [
+    "Feixin Dao"
+   ],
+   "han": [
+    "费信岛",
+    "費信島"
+   ],
+   "lat": 10.818056,
+   "lon": 115.823611,
+   "place": "islet",
+   "aliases": [
+    "Patag Island"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Công Đo",
+   "en": "Commodore Reef",
+   "pinyin": [
+    "Siling Jiao"
+   ],
+   "han": [
+    "司令礁"
+   ],
+   "lat": 8.366111,
+   "lon": 115.218333,
+   "place": "reef",
+   "aliases": [
+    "Rizal Reef"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Thám Hiểm",
+   "en": "Investigator Shoal",
+   "pinyin": [
+    "Yuya Ansha"
+   ],
+   "han": [
+    "榆亚暗沙",
+    "榆亞暗沙"
+   ],
+   "lat": 8.126667,
+   "lon": 114.685556,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Kỳ Vân",
+   "en": "Mariveles Reef",
+   "pinyin": [
+    "Nanhai Jiao"
+   ],
+   "han": [
+    "南海礁"
+   ],
+   "lat": 7.977222,
+   "lon": 113.913056,
+   "place": "reef",
+   "aliases": [
+    "Terumbu Mantanani"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Én Ca",
+   "en": "Erica Reef",
+   "pinyin": [
+    "Boji Jiao"
+   ],
+   "han": [
+    "簸箕礁"
+   ],
+   "lat": 8.106667,
+   "lon": 114.1325,
+   "place": "reef",
+   "aliases": [
+    "Terumbu Siput"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Kiêu Ngựa",
+   "en": "Ardasier Bank",
+   "pinyin": [
+    "Andu Tan"
+   ],
+   "han": [
+    "安渡滩",
+    "安渡灘"
+   ],
+   "lat": 7.748056,
+   "lon": 114.245,
+   "place": "shoal",
+   "aliases": [
+    "Ardasier Reef",
+    "Terumbu Ubi"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Suối Cát",
+   "en": "Dallas Reef",
+   "pinyin": [
+    "Guangxing Jiao"
+   ],
+   "han": [
+    "光星礁"
+   ],
+   "lat": 7.620278,
+   "lon": 113.794444,
+   "place": "reef",
+   "aliases": [
+    "Terumbu Laya"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Đá Hoa Lau",
+   "en": "Swallow Reef",
+   "pinyin": [
+    "Danwan Jiao"
+   ],
+   "han": [
+    "弹丸礁",
+    "彈丸礁"
+   ],
+   "lat": 7.374722,
+   "lon": 113.824167,
+   "place": "reef",
+   "aliases": [
+    "Layang-Layang",
+    "Pulau Layang-Layang"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Cỏ Rong",
+   "en": "Reed Tablemount",
+   "pinyin": [
+    "Liyue Tan"
+   ],
+   "han": [
+    "礼乐滩",
+    "禮樂灘"
+   ],
+   "lat": 11.366111,
+   "lon": 116.768056,
+   "place": "shoal",
+   "aliases": [
+    "Reed Bank",
+    "Recto Bank"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Cụm Sinh Tồn",
+   "en": "Union Banks",
+   "pinyin": [
+    "Jiuzhang Qunjiao"
+   ],
+   "han": [
+    "九章群礁"
+   ],
+   "lat": 9.816667,
+   "lon": 114.416667,
+   "place": "archipelago",
+   "aliases": [
+    "Union Reefs"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Cụm Nam Yết",
+   "en": "Tizard Bank",
+   "pinyin": [
+    "Zhenghe Qunjiao"
+   ],
+   "han": [
+    "郑和群礁",
+    "鄭和群礁"
+   ],
+   "lat": 10.3,
+   "lon": 114.45,
+   "place": "archipelago",
+   "aliases": [
+    "Tizard Banks"
+   ]
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Cụm Song Tử",
+   "en": "North Danger Reef",
+   "pinyin": [
+    "Shuangzi Qunjiao"
+   ],
+   "han": [
+    "双子群礁",
+    "雙子群礁"
+   ],
+   "lat": 11.416667,
+   "lon": 114.35,
+   "place": "archipelago",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Cụm Loại Ta",
+   "en": "Loaita Bank",
+   "pinyin": [
+    "Daoming Qunjiao"
+   ],
+   "han": [
+    "道明群礁"
+   ],
+   "lat": 10.75,
+   "lon": 114.5,
+   "place": "archipelago",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Cụm Thị Tứ",
+   "en": "Thitu Reefs",
+   "pinyin": [
+    "Zhongye Qunjiao"
+   ],
+   "han": [
+    "中业群礁",
+    "中業群礁"
+   ],
+   "lat": 11.058056,
+   "lon": 114.2725,
+   "place": "archipelago",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Tư Chính",
+   "en": "Vanguard Bank",
+   "pinyin": [
+    "Wanan Tan"
+   ],
+   "han": [
+    "万安滩",
+    "萬安灘"
+   ],
+   "lat": 7.490556,
+   "lon": 109.742778,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Phúc Nguyên",
+   "en": "Prince Consort Bank",
+   "pinyin": [
+    "Xiwei Tan"
+   ],
+   "han": [
+    "西卫滩",
+    "西衛灘"
+   ],
+   "lat": 7.896667,
+   "lon": 109.974722,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Phúc Tần",
+   "en": "Prince of Wales Bank",
+   "pinyin": [
+    "Guangya Tan"
+   ],
+   "han": [
+    "广雅滩",
+    "廣雅灘"
+   ],
+   "lat": 8.130278,
+   "lon": 110.523333,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Huyền Trân",
+   "en": "Alexandra Bank",
+   "pinyin": [
+    "Renjun Tan"
+   ],
+   "han": [
+    "人骏滩",
+    "人駿灘"
+   ],
+   "lat": 8.021389,
+   "lon": 110.611667,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Quế Đường",
+   "en": "Grainger Bank",
+   "pinyin": [
+    "Lizhun Tan"
+   ],
+   "han": [
+    "李准滩",
+    "李準灘"
+   ],
+   "lat": 7.805278,
+   "lon": 110.475833,
+   "place": "shoal",
+   "aliases": []
+  },
+  {
+   "zone": "truong_sa",
+   "vi": "Bãi Vũng Mây",
+   "en": "Rifleman Bank",
+   "pinyin": [
+    "Nanwei Tan"
+   ],
+   "han": [
+    "南薇滩",
+    "南薇灘"
+   ],
+   "lat": 7.769444,
+   "lon": 111.650556,
+   "place": "shoal",
+   "aliases": []
+  }
+ ],
+ "seas": [
+  {
+   "vi": "Biển Đông",
+   "en": "East Sea",
+   "pinyin": [
+    "Nan Hai",
+    "Nanhai"
+   ],
+   "han": [
+    "南海",
+    "南中国海",
+    "南中國海",
+    "中國南海",
+    "中国南海"
+   ],
+   "aliases": [
+    "South China Sea",
+    "East Vietnam Sea",
+    "West Philippine Sea"
+   ],
+   "lat": 14.0,
+   "lon": 113.5
+  },
+  {
+   "vi": "Vịnh Bắc Bộ",
+   "en": "Gulf of Tonkin",
+   "pinyin": [
+    "Beibu Wan",
+    "Beibu Gulf"
+   ],
+   "han": [
+    "北部湾",
+    "北部灣",
+    "东京湾"
+   ],
+   "aliases": [
+    "Tonkin Gulf"
+   ],
+   "lat": 20.0,
+   "lon": 107.8
+  }
+ ]
+}

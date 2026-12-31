@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "osmvn"
+version = "0.1.0"
+description = "Tải bản đồ OpenStreetMap Việt Nam và tự sửa biển đảo, tỉnh thành theo quy định của Việt Nam"
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = ["osmium>=4.0"]
+keywords = ["openstreetmap", "vietnam", "hoang-sa", "truong-sa", "bien-dong", "pbf"]
+
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Natural Language :: Vietnamese",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: GIS",
+]
+
+[project.urls]
+Homepage = "https://github.com/linh-zcoder/vietnam-osm-toolkit"
+Documentation = "https://github.com/linh-zcoder/vietnam-osm-toolkit/tree/main/docs"
+Issues = "https://github.com/linh-zcoder/vietnam-osm-toolkit/issues"
+Changelog = "https://github.com/linh-zcoder/vietnam-osm-toolkit/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+osmvn = "osmvn.__main__:main"

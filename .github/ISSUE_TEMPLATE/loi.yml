@@ -1,0 +1,19 @@
+name: Báo lỗi
+description: Lib chạy lỗi, sửa nhầm hoặc bỏ sót
+title: "[Lỗi] "
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: {label: Chuyện gì xảy ra, description: "Kèm id đối tượng OSM (ví dụ r2833102) nếu có"}
+    validations: {required: true}
+  - type: textarea
+    id: command
+    attributes: {label: Lệnh đã chạy và kết quả, render: shell}
+    validations: {required: true}
+  - type: input
+    id: data
+    attributes: {label: Nguồn và ngày của file PBF}
+  - type: input
+    id: version
+    attributes: {label: Phiên bản osmvn và Python}

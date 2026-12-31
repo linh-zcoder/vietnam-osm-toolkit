@@ -1,0 +1,103 @@
+<h1 align="center">Vietnam OSM Toolkit</h1>
+
+<p align="center">
+Bản đồ OpenStreetMap Việt Nam để tự host, với biển đảo và tỉnh thành đã được sửa đúng.<br>
+<b>Tiếng Việt</b> · <a href="README.en.md">English</a>
+</p>
+
+<p align="center">
+<a href="https://github.com/linh-zcoder/vietnam-osm-toolkit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/linh-zcoder/vietnam-osm-toolkit/actions/workflows/ci.yml/badge.svg"></a>
+<img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-blue">
+<a href="LICENSE"><img alt="Code: MIT" src="https://img.shields.io/badge/code-MIT-green"></a>
+<a href="DATA_LICENSE.md"><img alt="Data: ODbL" src="https://img.shields.io/badge/data-ODbL-orange"></a>
+</p>
+
+Dữ liệu OSM gốc vẽ Hoàng Sa và Trường Sa theo bên đang kiểm soát thực tế, kèm tên tiếng Trung và ranh giới của "Tam Sa". Ai tự host bản đồ cho người dùng Việt Nam cũng phải dò và sửa tay những chỗ này, rồi làm lại mỗi lần cập nhật.
+
+Gói `osmvn` trong repo này làm việc đó tự động. Lib sửa thẳng file `.osm.pbf`, nên planetiler, tilemaker, osm2pgsql và các công cụ khác đọc PBF đều dùng được kết quả.
+
+| Hoàng Sa | Trường Sa |
+|---|---|
+| ![Hoàng Sa trước và sau khi sửa](docs/images/hoang-sa.png) | ![Trường Sa trước và sau khi sửa](docs/images/truong-sa.png) |
+
+<sub>Dữ liệu OSM ngày 21/12/2026. Ảnh trên là bản gốc, ảnh dưới là sau khi sửa. © những người đóng góp OpenStreetMap, ODbL.</sub>
+
+## Cài đặt
+
+Cần Python 3.9 trở lên.
+
+```bash
+pip install git+https://github.com/linh-zcoder/vietnam-osm-toolkit
+```
+
+## Dùng nhanh
+
+```bash
+# Tải bản mới nhất từ Geofabrik rồi sửa
+osmvn build -o vietnam.osm.pbf
+
+# Hoặc sửa file có sẵn, ghi mọi thay đổi ra CSV
+osmvn fix vietnam-latest.osm.pbf -o vietnam.osm.pbf --report thay-doi.csv
+
+# Kiểm tra lại. Còn lỗi thì thoát mã 1
+osmvn check vietnam.osm.pbf
+```
+
+Hoặc trong Python:
+
+```python
+import osmvn
+
+report = osmvn.fix("vietnam-latest.osm.pbf", "vietnam.osm.pbf")
+print(report.counts)
+print(report.provinces_missing)   # [] khi đủ 34 tỉnh thành
+```
+
+## Lib sửa những gì
+
+| Phần | Cách xử lý |
+|---|---|
+| **Đảo, đá, bãi** | Đổi về tên Việt Nam theo [bảng 117 thực thể](docs/danh-sach-dao.md). Thực thể chưa có trong OSM thì thêm nhãn |
+| **Tên Trung Quốc** | Bỏ chữ Hán, tên phiên âm (Yongxing, Sansha) và tên Việt dịch từ tên Trung Quốc (Tam Sa, Vĩnh Hưng) ở ngoài khơi |
+| **Đường lưỡi bò** | Xoá đường, nhãn và relation mang tên này |
+| **Ranh giới** | Xoá các đơn vị hành chính nước khác lập ra và mọi vòng ranh giới trong hai quần đảo. Đường bờ biển được giữ |
+| **Tên biển** | "South China Sea" thành "Biển Đông" |
+| **Tỉnh thành** | Chuẩn hoá theo 34 đơn vị cấp tỉnh, gồm cả Đồng Nai, Quảng Ninh, Bắc Ninh lên thành phố năm 2026. Bỏ ranh giới tỉnh cũ còn sót |
+
+Tên tiếng Trung trên đất liền, như chùa và hội quán ở Chợ Lớn, được giữ nguyên. Thêm `--zh all` nếu muốn dọn cả file.
+
+Kết quả đo trên dữ liệu cả nước ngày 21/12/2026 (51 triệu node):
+
+| | Trước | Sau |
+|---|---:|---:|
+| Đối tượng ngoài khơi còn chữ Hán | 713 | 0 |
+| Nét ranh giới ngoài khơi | 89 | 0 |
+| Tỉnh thành nhận diện được | 34/34 | 34/34 |
+
+Thời gian chạy khoảng 4 phút trên máy 4 nhân.
+
+## Giới hạn cần biết
+
+- **Nguồn tên.** Bảng tên chưa được đối chiếu với danh mục địa danh chính thức của Nhà nước. Lib không thay cho việc thẩm định bản đồ trước khi xuất bản.
+- **Đường lưỡi bò.** Dữ liệu dùng để đo không có đường nào mang tên này, nên luật xoá mới được kiểm thử trên dữ liệu mẫu. Đường không có tên sẽ không bị phát hiện.
+- **Ranh giới Đặc khu Trường Sa.** File đã sửa không còn ranh giới này. [Lý do](docs/quy-tac-du-lieu.md#vì-sao-bỏ-cả-vòng-ranh-giới-của-việt-nam).
+- **Tên tiếng Anh.** Vài bãi, đá chưa có tên Việt trong bảng vẫn hiện tên quốc tế, ví dụ Baker Reef.
+- **Lớp ngoài OSM.** Công cụ tạo tile có thể vẽ thêm dữ liệu Natural Earth ở zoom thấp, và lib không sửa được lớp đó. [Cách kiểm tra](docs/huong-dan.md#kiểm-tra-lớp-natural-earth).
+
+## Tài liệu
+
+- [Hướng dẫn sử dụng](docs/huong-dan.md): lệnh, tạo tile, cập nhật định kỳ, xử lý sự cố
+- [Quy tắc dữ liệu](docs/quy-tac-du-lieu.md): lib quyết định sửa hay giữ như thế nào
+- [Danh sách đảo, đá, bãi](docs/danh-sach-dao.md)
+- [API Python](docs/api.md)
+- [Đóng góp](CONTRIBUTING.md) · [Lịch sử thay đổi](CHANGELOG.md)
+
+## Đóng góp
+
+Phần cần giúp nhất là tên Việt có nguồn chính thức cho các bãi, đá. Thấy tên sai hay còn thiếu, hãy [mở issue](https://github.com/linh-zcoder/vietnam-osm-toolkit/issues/new/choose) kèm nguồn.
+
+## Lập trường và giấy phép
+
+Lib thể hiện bản đồ theo lập trường chính thức của Việt Nam. Chủ quyền ở khu vực này đang có tranh chấp giữa nhiều bên.
+
+Code theo giấy phép [MIT](LICENSE). Dữ liệu bản đồ theo [ODbL](DATA_LICENSE.md): bản đồ dùng file này phải ghi "© những người đóng góp OpenStreetMap".

@@ -1,0 +1,14 @@
+# Lịch sử thay đổi
+
+Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-31
+
+### Thêm mới
+
+- Lệnh `build`, `fix`, `check` và API Python tương ứng.
+- Bảng 117 đảo, đá, bãi ở Hoàng Sa, Trường Sa và thềm lục địa phía nam.
+- Dọn tên Trung Quốc ngoài khơi, gồm chữ Hán, phiên âm và tên Việt dịch lại.
+- Xoá đường lưỡi bò, đơn vị hành chính của nước khác và vòng ranh giới trong hai quần đảo.
+- Chuẩn hoá 34 tỉnh thành, gồm ba thành phố thành lập năm 2026.
+- Báo cáo thay đổi dạng CSV.
