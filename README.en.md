@@ -8,7 +8,7 @@ OSM maps the Paracel (Hoàng Sa) and Spratly (Trường Sa) islands by de facto 
 
 ## Install
 
-Requires Python 3.9 or later.
+Requires Python 3.10 or later.
 
 ```bash
 pip install git+https://github.com/linh-zcoder/vietnam-osm-toolkit

@@ -7,7 +7,7 @@ name = "osmvn"
 version = "0.1.0"
 description = "Tải bản đồ OpenStreetMap Việt Nam và tự sửa biển đảo, tỉnh thành theo quy định của Việt Nam"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = "MIT"
 dependencies = ["osmium>=4.0"]
 keywords = ["openstreetmap", "vietnam", "hoang-sa", "truong-sa", "bien-dong", "pbf"]

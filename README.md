@@ -7,7 +7,7 @@ Bản đồ OpenStreetMap Việt Nam để tự host, với biển đảo và t�
 
 <p align="center">
 <a href="https://github.com/linh-zcoder/vietnam-osm-toolkit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/linh-zcoder/vietnam-osm-toolkit/actions/workflows/ci.yml/badge.svg"></a>
-<img alt="Python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-blue">
+<img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-blue">
 <a href="LICENSE"><img alt="Code: MIT" src="https://img.shields.io/badge/code-MIT-green"></a>
 <a href="DATA_LICENSE.md"><img alt="Data: ODbL" src="https://img.shields.io/badge/data-ODbL-orange"></a>
 </p>
@@ -24,7 +24,7 @@ Gói `osmvn` trong repo này làm việc đó tự động. Lib sửa thẳng fi
 
 ## Cài đặt
 
-Cần Python 3.9 trở lên.
+Cần Python 3.10 trở lên.
 
 ```bash
 pip install git+https://github.com/linh-zcoder/vietnam-osm-toolkit
