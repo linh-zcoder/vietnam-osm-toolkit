@@ -1,0 +1,136 @@
+import json
+
+import pytest
+
+from osmvn import stack as S
+from osmvn.__main__ import main
+from osmvn.stack.style import build_style, sea_labels
+
+
+class FakeDocker:
+    """Ghi lại lệnh docker và tạo file kết quả như service thật."""
+
+    def __init__(self, root):
+        self.root, self.calls, self.fail = root, [], None
+
+    def __call__(self, cmd, **kw):
+        cmd = [str(c) for c in cmd]
+        self.calls.append(cmd)
+        if self.fail and self.fail in cmd:
+            raise S.StackError("hỏng")
+        for flag in ("--output-file", "--output", "--out"):
+            if "run" in cmd and flag in cmd:
+                out = self.root / cmd[cmd.index(flag) + 1].removeprefix("/w/")
+                (out / "vn.idx" if flag == "--out" else out).write_bytes(b"x")
+
+    def services(self):
+        return [next(k for k, v in S.IMAGES.items() if v in c) for c in self.calls if "run" in c]
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    root = tmp_path / "ban-do"
+    docker = FakeDocker(root)
+
+    def fetch(url, dst, sha256=None, log=print):
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if not dst.exists():
+            dst.write_text("a: berlin-latest.osm.pbf\npath: water-polygons-split-3857.zip\n")
+        return dst
+
+    monkeypatch.setattr(S, "_run", docker)
+    monkeypatch.setattr(S, "_fetch", fetch)
+    monkeypatch.setattr(S, "_alive", lambda url: True)
+    monkeypatch.setattr(S, "MIN_FREE_GB", 0)
+    (root / "web").mkdir(parents=True)
+    for f in S.MAPLIBRE_FILES:
+        (root / "web" / f).touch()
+    pbf = tmp_path / "vn.osm.pbf"
+    pbf.write_bytes(b"du lieu")
+    return root, docker, pbf
+
+
+def test_up_builds_once(env):
+    root, docker, pbf = env
+    S.Stack(root).up(pbf)
+    assert docker.services() == ["tiles", "search", "route"]
+    assert (root / "tiles/vietnam.mbtiles").exists() and (root / "search/vn.idx").exists()
+    schema = (root / "data/openmaptiles.yaml").read_text()
+    assert "/w/data/vietnam.osm.pbf" in schema and "path: /w/data/water-polygons-split-3857.zip" in schema
+    docker.calls.clear()
+    S.Stack(root).up(pbf)
+    assert docker.services() == []
+
+
+def test_new_data_rebuilds_everything(env):
+    root, docker, pbf = env
+    S.Stack(root).up(pbf)
+    docker.calls.clear()
+    pbf.write_bytes(b"du lieu moi hon")
+    S.Stack(root).up(pbf)
+    assert docker.services() == ["tiles", "search", "route"]
+
+
+def test_failed_build_keeps_the_old_map(env):
+    root, docker, pbf = env
+    S.Stack(root).up(pbf)
+    (root / "route/graph.bin").write_bytes(b"ban cu")
+    pbf.write_bytes(b"du lieu moi hon")
+    docker.fail = "import"
+    with pytest.raises(S.StackError):
+        S.Stack(root).up(pbf)
+    assert (root / "route/graph.bin").read_bytes() == b"ban cu"
+    docker.fail = None
+    docker.calls.clear()
+    S.Stack(root).up(pbf)
+    assert docker.services() == ["route"]  # tile và tìm kiếm đã xong từ lần trước
+
+
+def test_up_without_pbf_keeps_the_data_given_before(env, monkeypatch):
+    root, docker, pbf = env
+    S.Stack(root).up(pbf)
+    monkeypatch.setattr(S, "download", lambda *a: pytest.fail("không được tải lại"))
+    S.Stack(root).up()
+
+
+def test_ports_are_local_by_default(env):
+    root, _, pbf = env
+    S.Stack(root).up(pbf)
+    text = (root / "compose.yaml").read_text(encoding="utf-8")
+    services = json.loads(text.split("\n", 1)[1])["services"]
+    assert set(services) == {"tiles", "search", "route", "web"}
+    assert all(p.startswith("127.0.0.1:") for s in services.values() for p in s["ports"])
+
+
+def test_public_url(env):
+    root, _, pbf = env
+    S.Stack(root, public_url="https://bando.example.com/").up(pbf)
+    style = json.loads((root / "styles/vietnam.json").read_text(encoding="utf-8"))
+    assert style["sources"]["osm"]["tiles"] == ["https://bando.example.com/tiles/vietnam/{z}/{x}/{y}"]
+    assert json.loads((root / "web/config.json").read_text())["route"] == "https://bando.example.com/route"
+
+
+def test_status_before_up(tmp_path, capsys):
+    assert main(["map", "status", str(tmp_path / "chua-co")]) == 1
+    assert "osmvn map up" in capsys.readouterr().err
+
+
+def test_fetch_rejects_wrong_checksum(tmp_path):
+    src = tmp_path / "a"
+    src.write_bytes(b"abc")
+    with pytest.raises(S.StackError):
+        S._fetch(src.as_uri(), tmp_path / "b", "0" * 64, log=lambda *_: None)
+    assert not (tmp_path / "b").exists() and not (tmp_path / "b.part").exists()
+
+
+def test_archipelagos_are_labelled_from_low_zoom():
+    names = {f["properties"]["name"] for f in sea_labels()["features"] if f["properties"]["main"]}
+    assert names == {"Quần đảo Hoàng Sa (Việt Nam)", "Quần đảo Trường Sa (Việt Nam)"}
+    layer = next(x for x in build_style("http://x")["layers"] if x["id"] == "quan-dao")
+    assert "minzoom" not in layer and layer["layout"]["text-allow-overlap"]
+
+
+def test_sea_boundaries_are_not_drawn():
+    for x in build_style("http://x")["layers"]:
+        if x.get("source-layer") == "boundary":
+            assert ["!=", ["get", "maritime"], 1] in x["filter"]

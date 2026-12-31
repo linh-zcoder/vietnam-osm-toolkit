@@ -2,6 +2,12 @@
 
 Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](https://semver.org/).
 
+## [Chưa phát hành]
+
+### Thêm mới
+
+- Lệnh `osmvn map up`, `update`, `status`, `down` dựng bản đồ tự host bằng các service viết bằng Rust. Xem [hướng dẫn](docs/tu-host.md).
+
 ## [0.1.0] - 2026-12-31
 
 ### Thêm mới
