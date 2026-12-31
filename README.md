@@ -20,9 +20,9 @@ Lib sửa thẳng file `.osm.pbf`, nên planetiler, tilemaker, osm2pgsql và cá
 
 | Hoàng Sa | Trường Sa |
 |---|---|
-| ![Hoàng Sa trước và sau khi sửa](docs/images/hoang-sa.png) | ![Trường Sa trước và sau khi sửa](docs/images/truong-sa.png) |
+| ![Hoàng Sa: bản đồ OSM gốc sai, bản đã sửa đúng](docs/images/hoang-sa.png) | ![Trường Sa: bản đồ OSM gốc sai, bản đã sửa đúng](docs/images/truong-sa.png) |
 
-<sub>Dữ liệu OSM ngày 21/12/2026. Ảnh trên là bản gốc, ảnh dưới là sau khi sửa. © những người đóng góp OpenStreetMap, ODbL.</sub>
+<sub>Dữ liệu OSM ngày 21/12/2026. Khung đỏ ở trên là bản gốc, **sai**. Khung xanh ở dưới là bản đã sửa, **đúng**. © những người đóng góp OpenStreetMap, ODbL.</sub>
 
 ## Cài đặt
 

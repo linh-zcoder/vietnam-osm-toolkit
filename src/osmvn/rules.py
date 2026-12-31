@@ -178,7 +178,7 @@ class Rules:
     @staticmethod
     def is_place(tags):
         """Chính đảo/đá/bãi, không phải hải đăng hay công trình trên đó."""
-        return (any(k in tags for k in GEO_KEYS) and tags.get("place") not in SETTLEMENTS
+        return (any(k in tags for k in GEO_KEYS) and tags.get("place") not in SETTLEMENTS - {"locality"}  # đá, bãi hay bị gắn locality
                 and not any(k in tags for k in ("man_made", "building", "amenity", "tourism", "historic"))
                 and not tags.get("seamark:type", "").startswith(("light", "beacon", "buoy", "landmark", "wreck", "harbour")))
 

@@ -156,6 +156,11 @@ def test_hollow_claims_and_old_province_labels(tmp_path):
     assert [k for k in got if k[0] == "r"] == ["r21", "r23"]
 
 
+def test_reef_tagged_as_locality():
+    t = R.fix_zone_tags({"place": "locality", "name": "Dickinson Reef"}, "truong_sa", 115.7907, 10.5361)
+    assert t["name"] == "Đá Triêm Đức"
+
+
 def test_southern_shelf_is_not_truong_sa(fixed):
     labels = {t["name"]: t for t, _ in fixed[0].values() if t.get("source") == "osmvn"}
     assert labels["Đá Tây Nam"]["is_in"].startswith("Đặc khu Trường Sa")
