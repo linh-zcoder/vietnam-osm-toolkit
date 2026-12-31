@@ -52,11 +52,11 @@ Nên cài trong môi trường ảo, vì Ubuntu và Debian bản mới không ch
 ```bash
 python3 -m venv osmvn-env
 source osmvn-env/bin/activate      # Windows: osmvn-env\Scripts\activate
-pip install git+https://github.com/linh-zcoder/vietnam-osm-toolkit
+pip install osmvn
 osmvn --version
 ```
 
-Cần có `git` trên máy. Nếu Ubuntu báo thiếu `venv`, chạy `sudo apt install python3-venv git` trước.
+Nếu Ubuntu báo thiếu `venv`, chạy `sudo apt install python3-venv` trước.
 
 ## Cách 1: chỉ sửa dữ liệu
 

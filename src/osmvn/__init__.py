@@ -3,5 +3,5 @@ from .download import download
 from .engine import Report, check, fix
 from .rules import Places, Provinces, Rules
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 __all__ = ["download", "fix", "check", "Report", "Rules", "Places", "Provinces"]

@@ -36,7 +36,7 @@ For the whole country:
 ```bash
 python3 -m venv osmvn-env
 source osmvn-env/bin/activate      # Windows: osmvn-env\Scripts\activate
-pip install git+https://github.com/linh-zcoder/vietnam-osm-toolkit
+pip install osmvn
 osmvn --version
 ```
 
