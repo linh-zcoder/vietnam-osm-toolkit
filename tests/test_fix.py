@@ -119,6 +119,23 @@ def test_official_position_decides_shared_name():
     assert t["name"] == "Đá Vị Khê"
 
 
+def test_real_nine_dash_relations(tmp_path):
+    # Thẻ thật trong file Geofabrik 31/12/2026: ba relation, có đoạn dùng chung, có cái chỉ còn vỏ
+    w = osmium.SimpleWriter(str(tmp_path / "a.osm.pbf"))
+    pts = [(109.42, 15.96), (109.86, 15.08), (108.09, 21.47), (107.55, 20.0), (105.8, 21.0), (105.9, 21.0)]
+    for i, p in enumerate(pts, 1):
+        w.add_node(m.Node(id=i, version=1, location=p))
+    for i, n in ((10, [1, 2]), (11, [3, 4]), (12, [5, 6])):
+        w.add_way(m.Way(id=i, version=1, nodes=n, tags={"natural": "coastline"} if i == 12 else {}))
+    for i, name, mem in ((20, "九段线", [10, 11]), (21, "十一段線", [11]), (22, "断续线", [999])):
+        w.add_relation(m.Relation(id=i, version=1, tags={"type": "multilinestring", "disputed": "yes", "name": name},
+                                  members=[("w", x, "") for x in mem]))
+    w.close()
+    assert sum(k == "bo_duong_luoi_bo" for k, _, _ in check(tmp_path / "a.osm.pbf")) == 3
+    fix(tmp_path / "a.osm.pbf", tmp_path / "b.osm.pbf")
+    assert [k for k in load(tmp_path / "b.osm.pbf") if k[0] in "wr"] == ["w12"]
+
+
 def test_southern_shelf_is_not_truong_sa(fixed):
     labels = {t["name"]: t for t, _ in fixed[0].values() if t.get("source") == "osmvn"}
     assert labels["Đá Tây Nam"]["is_in"].startswith("Đặc khu Trường Sa")

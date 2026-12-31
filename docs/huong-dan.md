@@ -22,7 +22,7 @@ Số đo lấy từ file cả nước 414 MB ngày 21/12/2026 trên CPU Xeon 2,3
 
 ### Cắt Việt Nam từ file toàn cầu
 
-Dùng cách này khi file Geofabrik thiếu hình đảo. Cần khoảng 100 GB ổ đĩa trống và công cụ [osmium-tool](https://osmcode.org/osmium-tool/).
+File Geofabrik không có hình Hoàng Sa và thiếu phần lớn Trường Sa. Dùng cách này khi bạn cần đủ hình đảo. Cần khoảng 100 GB ổ đĩa trống và công cụ [osmium-tool](https://osmcode.org/osmium-tool/).
 
 ```bash
 curl -LO https://planet.openstreetmap.org/pbf/planet-latest.osm.pbf
@@ -128,4 +128,4 @@ Không áp file diff của OSM lên file đã sửa. Nhãn thêm vào có thể 
 
 **`MD5 không khớp`.** Geofabrik đang thay file đúng lúc tải. Chạy lại sau vài phút.
 
-**File Geofabrik có đủ hai quần đảo không?** Chưa được xác nhận. Phần đảo thiếu sẽ có nhãn do lib thêm vào, nhưng không có đường bờ. Muốn đủ hình, hãy [cắt từ file toàn cầu](#cắt-việt-nam-từ-file-toàn-cầu).
+**File Geofabrik có đủ hai quần đảo không?** Không. Theo lần chạy ngày 31/12/2026, file này không có dữ liệu Hoàng Sa, và chỉ có một phần Trường Sa. Lib thêm nhãn cho mọi đảo còn thiếu, tổng cộng 185 nhãn trong lần chạy đó, nhưng không thêm được hình. Muốn đủ hình, hãy [cắt từ file toàn cầu](#cắt-việt-nam-từ-file-toàn-cầu).

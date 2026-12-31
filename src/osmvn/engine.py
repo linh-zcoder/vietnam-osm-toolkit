@@ -65,7 +65,8 @@ class _Scan(osmium.SimpleHandler):
         tags = dict(r.tags)
         if tags.get("type") in ("boundary", "multipolygon", "collection", "site", "cluster", "group") or any(
                 k in tags for k in ("boundary", "place", "natural")) or any(
-                (t == "w" and ref in self.ways) or (t == "n" and ref in self.nodes) for t, ref, _ in members):
+                (t == "w" and ref in self.ways) or (t == "n" and ref in self.nodes) for t, ref, _ in members) or \
+                self.rules.is_nine_dash(tags):  # kể cả khi các đoạn nằm ngoài vùng, hoặc ngoài file
             self.rels[r.id] = (tags, members)
 
 
@@ -86,6 +87,7 @@ class Plan:
                 if t == "w":
                     way_rels.setdefault(ref, set()).add(rid)
 
+        dash = {rid for rid, (tags, _) in s.rels.items() if rules.is_nine_dash(tags)}
         for rid, (tags, members) in s.rels.items():
             geo = [(t, r) for t, r, _ in members if t in "nw"]
             inside = [(t, r) for t, r in geo if (t == "w" and r in s.ways) or (t == "n" and r in s.nodes)]
@@ -94,11 +96,11 @@ class Plan:
                                     or "boundary" not in tags and has_han(tags.get("name", ""))):
                 t, r = inside[0]
                 self.rel_zone[rid] = s.ways[r][0] if t == "w" else s.nodes[r], self._centre(inside)
-            if rules.is_nine_dash(tags):
+            if rid in dash:
                 self.drop_rels.add(rid)
                 rep.add("bo_duong_luoi_bo", f"r{rid}", tags.get("name", ""))
-                # chỉ xoá way thuần ranh giới của riêng relation này
-                self.drop_ways.update(r for t, r in geo if t == "w" and way_rels[r] == {rid})
+                # chỉ xoá way không dùng chung với relation nào khác ngoài các đường lưỡi bò
+                self.drop_ways.update(r for t, r in geo if t == "w" and way_rels[r] <= dash)
                 continue
             if not inside or rules.is_physical(tags) or not (
                     rules.is_claim_boundary(tags) or tags.get("boundary") in rules.AREA_BOUNDARIES):

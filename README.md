@@ -44,7 +44,7 @@ pip install git+https://github.com/linh-zcoder/vietnam-osm-toolkit
 
 | Nguồn | Nội dung | Cập nhật |
 |---|---|---|
-| [Geofabrik Việt Nam](https://download.geofabrik.de/asia/vietnam.html) | File Việt Nam, khoảng 320 MB. `osmvn build` tải file này | Hằng ngày |
+| [Geofabrik Việt Nam](https://download.geofabrik.de/asia/vietnam.html) | File Việt Nam, khoảng 340 MB. `osmvn build` tải file này. Thiếu hình Hoàng Sa và phần lớn Trường Sa | Hằng ngày |
 | [Planet OSM](https://planet.openstreetmap.org/) | File toàn cầu, khoảng 97 GB | Hằng tuần |
 | [OSM trên AWS](https://registry.opendata.aws/osm/) | Bản sao chính thức của Planet OSM, không cần tài khoản | Hằng tuần |
 
@@ -79,14 +79,14 @@ print(report.provinces_missing)   # [] khi đủ 34 tỉnh thành
 |---|---|
 | **Đảo, đá, bãi** | Đổi về tên Việt Nam theo [bảng 197 thực thể](docs/danh-sach-dao.md), trong đó 183 thực thể theo danh mục nhà nước. Thực thể chưa có trong OSM thì thêm nhãn |
 | **Tên Trung Quốc** | Bỏ chữ Hán, tên phiên âm (Yongxing, Sansha) và tên Việt dịch từ tên Trung Quốc (Tam Sa, Vĩnh Hưng) ở ngoài khơi |
-| **Đường lưỡi bò** | Xoá đường, nhãn và relation mang tên này |
+| **Đường lưỡi bò** | Xoá đường, nhãn và relation mang tên này. File Geofabrik ngày 31/12/2026 có ba relation như vậy |
 | **Ranh giới** | Xoá các đơn vị hành chính lập trái phép như "Tam Sa" và mọi vòng ranh giới trong hai quần đảo. Đường bờ biển được giữ |
 | **Tên biển** | "South China Sea" thành "Biển Đông" |
 | **Tỉnh thành** | Chuẩn hoá theo 34 đơn vị cấp tỉnh, gồm cả Đồng Nai, Quảng Ninh, Bắc Ninh lên thành phố năm 2026. Bỏ ranh giới tỉnh cũ còn sót |
 
 Tên tiếng Trung trên đất liền, như chùa và hội quán ở Chợ Lớn, được giữ nguyên. Thêm `--zh all` nếu muốn dọn cả file.
 
-Kết quả đo trên dữ liệu cả nước ngày 21/12/2026 (51 triệu node):
+Kết quả đo trên dữ liệu cả nước ngày 21/12/2026, cắt từ file toàn cầu (51 triệu node):
 
 | | Trước | Sau |
 |---|---:|---:|
@@ -94,13 +94,14 @@ Kết quả đo trên dữ liệu cả nước ngày 21/12/2026 (51 triệu node
 | Nét ranh giới ngoài khơi | 89 | 0 |
 | Tỉnh thành nhận diện được | 34/34 | 34/34 |
 
-Thời gian chạy khoảng 4 phút trên máy 4 nhân.
+Thời gian chạy khoảng 4 đến 6 phút, chưa tính lúc tải.
 
 ## Giới hạn cần biết
 
 - **Không thay cho thẩm định.** Lib giúp dữ liệu đúng hơn, nhưng bản đồ xuất bản vẫn phải theo quy định của pháp luật Việt Nam về đo đạc và bản đồ.
 - **Tên ngoài danh mục.** 14 thực thể trong bảng, như Bãi Cỏ Mây và Bãi Tư Chính, không có trong hai mục Hoàng Sa và Trường Sa của danh mục. Tên của chúng lấy từ nguồn khác và được đánh dấu riêng.
-- **Đường lưỡi bò.** Dữ liệu dùng để đo không có đường nào mang tên này, nên luật xoá mới được kiểm thử trên dữ liệu mẫu. Đường không có tên sẽ không bị phát hiện.
+- **Hình đảo trong file Geofabrik.** File này không có dữ liệu Hoàng Sa và thiếu phần lớn Trường Sa. `osmvn build` thêm nhãn cho mọi đảo còn thiếu, nhưng không có đường bờ, rạn san hô hay công trình trên đảo. Muốn đủ hình, hãy [cắt từ file toàn cầu](docs/huong-dan.md#cắt-việt-nam-từ-file-toàn-cầu).
+- **Đường lưỡi bò.** Lib nhận diện theo tên. Đường không có tên và không thuộc relation có tên sẽ không bị phát hiện.
 - **Ranh giới Đặc khu Trường Sa.** File đã sửa không còn ranh giới này. [Lý do](docs/quy-tac-du-lieu.md#vì-sao-bỏ-cả-vòng-ranh-giới-của-việt-nam).
 - **Tên nước ngoài còn lại.** Vài bãi, đá không có trong bảng vẫn hiện tên theo OSM, ví dụ Brown Reef hay Kota Reef.
 - **Lớp ngoài OSM.** Công cụ tạo tile có thể vẽ thêm dữ liệu Natural Earth ở zoom thấp, và lib không sửa được lớp đó. [Cách kiểm tra](docs/huong-dan.md#kiểm-tra-lớp-natural-earth).

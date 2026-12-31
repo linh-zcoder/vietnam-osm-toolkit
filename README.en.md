@@ -16,7 +16,7 @@ pip install git+https://github.com/linh-zcoder/vietnam-osm-toolkit
 
 ## OSM data sources
 
-- [Geofabrik Vietnam extract](https://download.geofabrik.de/asia/vietnam.html): about 320 MB, updated daily. `osmvn build` downloads this file.
+- [Geofabrik Vietnam extract](https://download.geofabrik.de/asia/vietnam.html): about 340 MB, updated daily. `osmvn build` downloads this file.
 - [Planet OSM](https://planet.openstreetmap.org/): the whole world, about 97 GB, updated weekly.
 - [OSM on AWS](https://registry.opendata.aws/osm/): the official Planet mirror. No account needed.
 
@@ -54,7 +54,8 @@ Chinese names on the mainland are kept unless you pass `--zh all`.
 
 - 14 features in the table, such as Second Thomas Shoal (Bãi Cỏ Mây), are not in the Hoàng Sa and Trường Sa sections of the gazetteer. Their names come from other sources and are marked as such.
 - Using this library does not replace the review that Vietnamese law requires before a map is published.
-- The nine-dash line rule matches by name. It has only been tested on synthetic data, because the real extract contained no line with that name.
+- The Geofabrik extract has no data for Hoàng Sa and lacks most of Trường Sa. `osmvn build` adds a label for every missing island, but not coastlines, reefs or structures. For full shapes, cut your own extract from the planet file.
+- The nine-dash line rule matches by name. An unnamed line outside a named relation is not detected.
 - The output has no boundary for the Trường Sa special zone, because OSM only draws part of it.
 - Tile builders may add Natural Earth layers at low zoom. `osmvn` cannot correct those.
 
