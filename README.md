@@ -12,7 +12,7 @@ Bản đồ OpenStreetMap Việt Nam để tự host, với biển đảo và t�
 <a href="DATA_LICENSE.md"><img alt="Data: ODbL" src="https://img.shields.io/badge/data-ODbL-orange"></a>
 </p>
 
-Dữ liệu OSM gốc vẽ Hoàng Sa và Trường Sa theo bên đang kiểm soát thực tế, kèm tên tiếng Trung và ranh giới của "Tam Sa". Ai tự host bản đồ cho người dùng Việt Nam cũng phải dò và sửa tay những chỗ này, rồi làm lại mỗi lần cập nhật.
+Dữ liệu OSM gốc hiện Hoàng Sa và Trường Sa với tên tiếng Trung và ranh giới "Tam Sa". Ai tự host bản đồ cho người dùng Việt Nam cũng phải dò và sửa tay những chỗ này, rồi làm lại mỗi lần cập nhật.
 
 Gói `osmvn` trong repo này làm việc đó tự động. Lib sửa thẳng file `.osm.pbf`, nên planetiler, tilemaker, osm2pgsql và các công cụ khác đọc PBF đều dùng được kết quả.
 
@@ -96,8 +96,8 @@ Thời gian chạy khoảng 4 phút trên máy 4 nhân.
 
 Phần cần giúp nhất là tên Việt có nguồn chính thức cho các bãi, đá. Thấy tên sai hay còn thiếu, hãy [mở issue](https://github.com/linh-zcoder/vietnam-osm-toolkit/issues/new/choose) kèm nguồn.
 
-## Lập trường và giấy phép
+## Giấy phép
 
-Lib thể hiện bản đồ theo lập trường chính thức của Việt Nam. Chủ quyền ở khu vực này đang có tranh chấp giữa nhiều bên.
+Lib thể hiện bản đồ theo lập trường chính thức của Việt Nam: Hoàng Sa và Trường Sa là của Việt Nam.
 
 Code theo giấy phép [MIT](LICENSE). Dữ liệu bản đồ theo [ODbL](DATA_LICENSE.md): bản đồ dùng file này phải ghi "© những người đóng góp OpenStreetMap".

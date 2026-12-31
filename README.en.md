@@ -4,7 +4,7 @@
 
 Self-hosted OpenStreetMap data for Vietnam, with islands, sea names and provinces corrected to Vietnam's official presentation.
 
-OSM maps the Paracel (Hoàng Sa) and Spratly (Trường Sa) islands by de facto control. Anyone hosting a map for Vietnamese users has to find and fix those places by hand, then repeat the work after every update. `osmvn` automates this work. It rewrites the `.osm.pbf` file itself, so planetiler, tilemaker, osm2pgsql and other PBF tools can use the result.
+The original OSM data shows the Paracel (Hoàng Sa) and Spratly (Trường Sa) islands with Chinese names and "Sansha" boundaries. Anyone hosting a map for Vietnamese users has to find and fix those places by hand, then repeat the work after every update. `osmvn` automates this work. It rewrites the `.osm.pbf` file itself, so planetiler, tilemaker, osm2pgsql and other PBF tools can use the result.
 
 ## Install
 
@@ -48,12 +48,12 @@ Chinese names on the mainland are kept unless you pass `--zh all`.
 
 - The name table has not been checked against the Vietnamese government's official gazetteer.
 - The nine-dash line rule matches by name. It has only been tested on synthetic data, because the real extract contained no line with that name.
-- The output has no boundary for the Trường Sa special zone, because OSM only draws rings around features that Vietnam currently holds.
+- The output has no boundary for the Trường Sa special zone, because OSM only draws part of it.
 - Tile builders may add Natural Earth layers at low zoom. `osmvn` cannot correct those.
 
 ## Position
 
-This library presents Vietnam's official position. Sovereignty over these features is disputed by several parties. If you need a neutral or a different national view, use the original OSM data.
+This library presents Vietnam's official position: Hoàng Sa and Trường Sa belong to Vietnam.
 
 ## License
 
