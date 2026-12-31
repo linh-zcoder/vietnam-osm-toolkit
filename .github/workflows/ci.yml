@@ -7,11 +7,15 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         python-version: ["3.10", "3.13"]
+        include:
+          - {os: windows-latest, python-version: "3.13"}
+          - {os: macos-latest, python-version: "3.13"}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -19,5 +23,6 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
       - run: pytest
-      - name: Dữ liệu sinh ra khớp với bảng gốc
+      - if: runner.os == 'Linux'
+        name: Dữ liệu sinh ra khớp với bảng gốc
         run: python tools/build_data.py && git diff --exit-code
