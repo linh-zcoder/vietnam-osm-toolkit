@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 
 import osmium
 import osmium.osm.mutable as m
@@ -206,3 +209,9 @@ def test_download_into_an_empty_root(tmp_path, monkeypatch):
     monkeypatch.setattr(S, "fix", lambda src, dst, overwrite: dst.write_bytes(b"da sua"))
     out = S.Stack(tmp_path / "chua-co", native=True).data(None, refresh=False)
     assert out.read_bytes() == b"da sua"
+
+
+def test_vietnamese_output_on_windows_code_page(tmp_path):
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONPATH": os.pathsep.join(sys.path)}
+    r = subprocess.run([sys.executable, "-m", "osmvn", "map", "up", "-h"], env=env, capture_output=True)
+    assert r.returncode == 0 and "thư mục bản đồ" in r.stdout.decode("utf-8")

@@ -1,0 +1,4 @@
+# Các file này chạy trong container Linux, nên phải giữ LF kể cả khi tải về trên Windows.
+*.sh text eol=lf
+Caddyfile text eol=lf
+Dockerfile text eol=lf

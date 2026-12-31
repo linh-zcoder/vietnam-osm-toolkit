@@ -33,6 +33,9 @@ def _map(a):
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):  # Windows ghi ra file hay pipe bằng bảng mã không có tiếng Việt
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(prog="osmvn", description="Tải và sửa bản đồ OSM Việt Nam")
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="cmd", required=True)
