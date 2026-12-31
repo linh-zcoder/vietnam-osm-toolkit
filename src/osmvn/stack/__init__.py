@@ -18,12 +18,13 @@ from .style import build_style
 IMAGES = {
     "tiles": "ghcr.io/maplibre/martin:2.1.0",
     "search": "ghcr.io/marselnenaj/tachyon:0.2.21",
-    "route": "ghcr.io/geolang/itinera:v0.6.0",
+    "route": "ghcr.io/valhalla/valhalla:3.9.3",
     "web": "caddy:2.10",
 }
-BINARIES = {"tiles": "martin", "search": "tachyon", "route": "itinera"}
+BINARIES = {"tiles": "martin", "search": "tachyon"}
 SERVICES = ("tiles", "search", "route")
-INNER = {"tiles": 3000, "search": 8789, "route": 3000}
+HEALTH = {"tiles": "health", "search": "health", "route": "status"}
+INNER = {"tiles": 3000, "search": 8789, "route": 8002}
 
 SCHEMA_URL = "https://raw.githubusercontent.com/maplibre/martin/martin-v2.1.0/docs/snippets/openmaptiles.yaml"
 SCHEMA_SHA = "7180d2e583acf28b093a1a082c21104d5184a4fe03a52fedff3f3dbe3901b606"
@@ -45,7 +46,7 @@ TILES_URL = "{{.Req.Header.Get `X-Forwarded-Proto` | default `http`}}://{{.Req.H
 
 # Đất liền, Hoàng Sa, Trường Sa và thềm lục địa phía nam.
 BBOX = "102.0,6.0,118.0,23.5"
-MIN_FREE_GB = 8  # đo được cao nhất 5,2 GB lúc tạo tile, thêm file gốc 0,4 GB, image 0,3 GB và phần dư
+MIN_FREE_GB = 10  # đo được cao nhất khoảng 7,5 GB lúc tạo đồ thị đường, cộng image và phần dư
 
 
 class StackError(RuntimeError):
@@ -91,7 +92,7 @@ class Stack:
     def __init__(self, root="ban-do", *, services=None, bind=None, port=None, bbox=BBOX, log=print, native=False):
         self.root = Path(root).resolve()
         self.bbox, self.log = bbox, log
-        self.native = native  # chạy thẳng martin, tachyon, itinera thay vì qua Docker. Khi đó root phải là /w
+        self.native = native  # chạy thẳng martin, tachyon thay vì qua Docker. Khi đó root phải là /w
         self.state_file = self.root / "state.json"
         old = self._state().get("options", {})
         if bad := set(services or ()) - set(SERVICES):
@@ -116,9 +117,6 @@ class Stack:
         self.log("• Chạy các service")
         self.compose("up", "-d", "--force-recreate", "--remove-orphans")
         self.wait()
-        # Itinera chuẩn bị chỉ mục ở lần hỏi đầu, mất khoảng 10 giây. Hỏi trước để người dùng khỏi chờ.
-        if "route" in self.services:
-            _alive(f"{self.url}/route/route?from=21.0285,105.8542&to=21.0245,105.8412", timeout=60)
 
     def build(self, data, steps=SERVICES):
         key = self._sig(data)
@@ -129,8 +127,8 @@ class Stack:
             self._step("search", [key, IMAGES["search"]], "search/vn.idx",
                        "Tạo chỉ mục tìm kiếm bằng Tachyon", lambda out: self._search(data, out))
         if "route" in steps:
-            self._step("route", [key, IMAGES["route"]], "route/graph.bin",
-                       "Tạo đồ thị đường bằng Itinera", lambda out: self._route(data, out))
+            self._step("route", [key, IMAGES["route"]], "route/valhalla.tar",
+                       "Tạo đồ thị đường bằng Valhalla", lambda out: self._route(data, out))
 
     def data(self, pbf, refresh):
         out = self.root / "data/vietnam.osm.pbf"
@@ -158,10 +156,11 @@ class Stack:
         text = src.read_text(encoding="utf-8").replace("berlin-latest.osm.pbf", f"/w/data/{data.name}")
         text = text.replace("path: water-polygons", "path: /w/data/water-polygons")
         (self.root / "data/openmaptiles.yaml").write_text(text, encoding="utf-8")
-        (self.root / "tmp").mkdir(exist_ok=True)
+        shutil.rmtree(self.root / "tmp/tiles", ignore_errors=True)
+        (self.root / "tmp/tiles").mkdir(parents=True)
         self.docker("tiles", "cp", "--mode", "bulk", "--config", "/w/data/openmaptiles.yaml",
                     "--output-file", self._in(out), "--format", "mvt", "--max-zoom", "14",
-                    "--bbox", self.bbox, "--memory", "2GiB", "--temp-dir", "/w/tmp")
+                    "--bbox", self.bbox, "--memory", "2GiB", "--temp-dir", "/w/tmp/tiles")
 
     def _search(self, data, out):
         tmp = out.parent / "new"
@@ -175,8 +174,8 @@ class Stack:
         src.unlink()
 
     def _route(self, data, out):
-        # Bỏ qua entrypoint của image: khi chưa có graph.bin, nó ngủ mãi thay vì chạy lệnh.
-        self.docker("route", "import", "--input", self._in(data), "--output", self._in(out), entrypoint="itinera")
+        shutil.copyfile(HERE / "valhalla.sh", self.root / "valhalla.sh")
+        self.docker("route", "bash", "/w/valhalla.sh", "build", self._in(data), self._in(out), "/w/tmp/route")
 
     def assets(self):
         for name, sha in FONTS.items():
@@ -206,15 +205,13 @@ class Stack:
         cmd = {
             "tiles": ["/w/tiles/vietnam.mbtiles", "--font", "/w/fonts"],
             "search": ["serve", "--data", "/w/search", "--listen", "0.0.0.0:8789"],
-            "route": ["serve", "--graph", "/w/route/graph.bin", "--bind", "0.0.0.0:3000"],
+            "route": ["bash", "/w/valhalla.sh", "serve", "/w/route/valhalla.tar"],
         }
         services = {}
         for name in self.services:
-            mounts = ["tiles", "fonts"] if name == "tiles" else [name]
+            mounts = {"tiles": ["tiles", "fonts"], "search": ["search"], "route": ["route", "valhalla.sh"]}[name]
             services[name] = {"image": IMAGES[name], "restart": "unless-stopped", "command": cmd[name],
                               "volumes": [f"./{m}:/w/{m}:ro" for m in mounts]}
-            if name == "route":
-                services[name]["entrypoint"] = ["itinera"]
         env = {name.upper(): f"{name}:{INNER[name]}" for name in SERVICES}
         services["web"] = {"image": IMAGES["web"], "restart": "unless-stopped",
                            "ports": [f"{self.bind}:{self.port}:8080"],
@@ -233,7 +230,7 @@ class Stack:
     def status(self):
         """Trả về {service: chạy được hay không}."""
         self._need_compose()
-        return {"web": _alive(self.url), **{s: _alive(f"{self.url}/{s}/health") for s in self.services}}
+        return {"web": _alive(self.url), **{s: _alive(f"{self.url}/{s}/{HEALTH[s]}") for s in self.services}}
 
     def wait(self, seconds=180):
         end = time.monotonic() + seconds
@@ -246,14 +243,12 @@ class Stack:
     def compose(self, *args):
         _run(["docker", "compose", "-f", str(self.root / "compose.yaml"), *args])
 
-    def docker(self, service, *args, entrypoint=None):
+    def docker(self, service, *args):
         if self.native:
             return _run([BINARIES[service], *args])
         cmd = ["docker", "run", "--rm", "-v", f"{self.root}:/w"]
         if hasattr(os, "getuid"):  # để file tạo ra thuộc về người chạy lệnh, không phải root
             cmd += ["--user", f"{os.getuid()}:{os.getgid()}"]
-        if entrypoint:
-            cmd += ["--entrypoint", entrypoint]
         _run([*cmd, IMAGES[service], *args])
 
     def check_docker(self):
@@ -305,9 +300,9 @@ def _json(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def _alive(url, timeout=3):
+def _alive(url):
     try:
-        with urllib.request.urlopen(url, timeout=timeout) as r:
+        with urllib.request.urlopen(url, timeout=3) as r:
             return r.status == 200
     except OSError:
         return False
