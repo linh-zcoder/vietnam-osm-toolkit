@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bản đồ Việt Nam</title>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="maplibre-gl.css">
 <style>
   html, body, #map { height: 100%; margin: 0; font: 15px system-ui, sans-serif; }
@@ -40,7 +41,8 @@
 import * as maplibregl from './maplibre-gl.mjs';
 const $ = id => document.getElementById(id);
 const api = await (await fetch('config.json')).json();
-const map = new maplibregl.Map({ container: 'map', style: api.tiles + '/style/vietnam', hash: true });
+const map = new maplibregl.Map({ container: 'map', style: api.tiles + '/style/vietnam', hash: true,
+  maxBounds: [[98.5, 4], [121.5, 25.5]] }); // ngoài vùng này không có tile
 map.addControl(new maplibregl.NavigationControl());
 map.addControl(new maplibregl.GeolocateControl({ trackUserLocation: true }));
 window.map = map;

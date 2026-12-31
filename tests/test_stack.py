@@ -1,9 +1,12 @@
 import json
 
+import osmium
+import osmium.osm.mutable as m
 import pytest
 
 from osmvn import stack as S
 from osmvn.__main__ import main
+from osmvn.stack import searchdata
 from osmvn.stack.style import build_style, sea_labels
 
 
@@ -39,8 +42,9 @@ def env(tmp_path, monkeypatch):
         return dst
 
     monkeypatch.setattr(S, "_run", docker)
+    monkeypatch.setattr(S.searchdata, "build", lambda src, dst: dst.write_bytes(b"x"))
     monkeypatch.setattr(S, "_fetch", fetch)
-    monkeypatch.setattr(S, "_alive", lambda url: True)
+    monkeypatch.setattr(S, "_alive", lambda url, timeout=3: True)
     monkeypatch.setattr(S, "MIN_FREE_GB", 0)
     (root / "web").mkdir(parents=True)
     for f in S.MAPLIBRE_FILES:
@@ -98,6 +102,7 @@ def test_ports_are_local_by_default(env):
     S.Stack(root).up(pbf)
     text = (root / "compose.yaml").read_text(encoding="utf-8")
     services = json.loads(text.split("\n", 1)[1])["services"]
+    assert services["web"]["environment"]["SERVER_HOST"] == "0.0.0.0"  # chạy được trên máy tắt IPv6
     assert set(services) == {"tiles", "search", "route", "web"}
     assert all(p.startswith("127.0.0.1:") for s in services.values() for p in s["ports"])
 
@@ -134,3 +139,31 @@ def test_sea_boundaries_are_not_drawn():
     for x in build_style("http://x")["layers"]:
         if x.get("source-layer") == "boundary":
             assert ["!=", ["get", "maritime"], 1] in x["filter"]
+
+
+def test_merged_provinces_are_not_labelled():
+    layer = next(x for x in build_style("http://x")["layers"] if x["id"] == "tinh")
+    names = layer["filter"][2][2][1]
+    assert {"Quảng Ngãi", "Tỉnh Quảng Ngãi"} <= set(names) and "Kon Tum" not in names
+
+
+def test_search_data(tmp_path):
+    src, dst = tmp_path / "a.osm.pbf", tmp_path / "b.osm.pbf"
+    w = osmium.SimpleWriter(str(src))
+    for i, (lon, lat) in enumerate([(105.850, 21.027), (105.854, 21.027), (105.854, 21.031), (105.850, 21.031)], 1):
+        w.add_node(m.Node(id=i, version=1, location=(lon, lat)))
+    w.add_node(m.Node(id=9, version=1, location=(114.33, 11.43), tags={"place": "islet", "name": "Đảo Song Tử Tây"}))
+    w.add_way(m.Way(id=1, version=1, nodes=[1, 2, 3, 4, 1]))
+    w.add_relation(m.Relation(id=1, version=1, members=[("w", 1, "outer")],
+                              tags={"type": "multipolygon", "natural": "water", "name": "Hồ Hoàn Kiếm"}))
+    w.close()
+    searchdata.build(str(src), dst)
+    rows = [(o.type_str(), dict(o.tags), o.location if o.is_node() else None) for o in osmium.FileProcessor(str(dst))]
+    kinds = [k for k, *_ in rows]
+    assert kinds == sorted(kinds, key="nwr".index)  # Tachyon cần node đứng trước way
+    named = [(t["name"], p) for k, t, p in rows if k == "n" and "name" in t]
+    lake = next(p for n, p in named if n == "Hồ Hoàn Kiếm")
+    assert (round(lake.lon, 3), round(lake.lat, 3)) == (105.852, 21.029)
+    names = [n for n, _ in named]
+    assert names.count("Đảo Song Tử Tây") == 1
+    assert {"Hoàng Sa", "Trường Sa", "Đảo Phú Lâm"} <= set(names)

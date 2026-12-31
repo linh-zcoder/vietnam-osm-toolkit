@@ -31,6 +31,12 @@ def sea_labels():
         for r, kind in rows]}
 
 
+def province_names():
+    """Tên 34 tỉnh thành, có và không có tiền tố. OSM còn sót nhãn của tỉnh đã sáp nhập."""
+    rows = json.loads((Path(__file__).parent.parent / "data/provinces.json").read_text(encoding="utf-8"))["provinces"]
+    return sorted({n for r in rows for n in (r["name"], f"{r['type']} {r['name']}")})
+
+
 def build_style(tiles_url):
     sea = sea_labels()
     known = sorted({f["properties"]["name"] for f in sea["features"]})
@@ -101,7 +107,8 @@ def build_style(tiles_url):
     label("dao-ven-bo", "place", 12, "#57504a", font=ITALIC, minzoom=8,
           filter=["all", _class("island"), not_known])
     label("thi-tran", "place", _zoom(7, 10, 14, 17), "#403a35", filter=_class("town"), minzoom=7)
-    label("tinh", "place", _zoom(5, 10, 9, 15), "#806a8c", font=BOLD, filter=_class("state", "province"),
+    label("tinh", "place", _zoom(5, 10, 9, 15), "#806a8c", font=BOLD,
+          filter=["all", _class("state", "province"), ["in", ["get", "name"], ["literal", province_names()]]],
           minzoom=5, maxzoom=10)
     label("thanh-pho", "place", _zoom(4, 11, 12, 22), "#2b2622", font=BOLD, filter=_class("city"), minzoom=4)
     label("quoc-gia", "place", _zoom(2, 11, 7, 20), "#4a3a5c", font=BOLD, filter=_class("country"), maxzoom=8)
