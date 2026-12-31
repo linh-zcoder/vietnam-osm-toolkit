@@ -11,6 +11,7 @@ Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](h
 
 ### Thay đổi
 
+- `osmvn map up` cần 8 GB ổ đĩa trống thay vì 20 GB, theo số đo thật.
 - Lệnh tải tự thử lại và tải tiếp khi mất kết nối.
 - `build` và `fix` báo lỗi ngắn gọn thay cho traceback, và `build` dừng trước khi tải nếu file kết quả đã có.
 

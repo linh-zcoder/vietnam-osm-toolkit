@@ -22,7 +22,7 @@ class FakeDocker:
         if self.fail and self.fail in cmd:
             raise S.StackError("hỏng")
         for flag in ("--output-file", "--output", "--out"):
-            if "run" in cmd and flag in cmd:
+            if flag in cmd:
                 out = self.root / cmd[cmd.index(flag) + 1].removeprefix("/w/")
                 (out / "vn.idx" if flag == "--out" else out).write_bytes(b"x")
 
@@ -178,5 +178,6 @@ def test_dockerfile_uses_same_versions():
 
 def test_native_runs_binaries(env):
     root, docker, pbf = env
-    S.Stack(root, native=True).build(pbf, ["tiles"])
+    stack = S.Stack(root, native=True)
+    stack.build(stack.data(pbf, False), ["tiles"])
     assert docker.calls[0][:2] == ["martin", "cp"]

@@ -14,7 +14,7 @@
 - [Docker](https://docs.docker.com/get-docker/) có Docker Compose, và Python 3.10 trở lên.
 - CPU x86-64 đời 2013-2015 trở đi (có AVX2). Chưa chạy được trọn bộ trên ARM64, gồm cả Mac chip M, vì Itinera chưa phát hành image cho ARM.
 - RAM 8 GB, nên có 16 GB. Trên macOS và Windows, đây là phần RAM cấp cho Docker.
-- Ổ đĩa trống 20 GB, nên dùng SSD.
+- Ổ đĩa trống 10 GB cho `osmvn map`, hoặc 20 GB cho `docker build` vì Docker giữ thêm cache. Nên dùng SSD.
 
 Số đo trên máy 4 nhân, 16 GB RAM, x86-64, dữ liệu cả nước tải từ Geofabrik ngày 31/12/2026:
 
@@ -26,9 +26,9 @@ Số đo trên máy 4 nhân, 16 GB RAM, x86-64, dữ liệu cả nước tải t
 | Tạo đồ thị đường | 1 phút 23 giây | 1,4 GB |
 | **Tổng, gồm tải và khởi động** | **10 phút 26 giây** | **3,3 GB** |
 
-Lúc dựng, cả máy dùng cao nhất 7,3 GB RAM. Khi đang phục vụ, bản đồ dùng 4-5,5 GB RAM, gần như toàn bộ là của Itinera. Cần thêm khoảng 1 GB ổ đĩa cho image Docker và file tạm.
+Lúc dựng, cả máy dùng cao nhất 7,3 GB RAM. Khi đang phục vụ, bản đồ dùng 4-5,5 GB RAM, gần như toàn bộ là của Itinera. Bước tạo tile tạm chiếm nhiều ổ đĩa nhất, khoảng 5,5 GB. `osmvn map up` dừng nếu ổ còn dưới 8 GB. Khi `update`, bản cũ được giữ tới lúc dựng xong nên cần thêm khoảng 2 GB.
 
-Máy chủ chỉ phục vụ cũng cần khoảng 8 GB RAM. Nếu không cần chỉ đường, chạy `docker compose -f ban-do/compose.yaml stop route` thì ba service còn lại dùng dưới 100 MB.
+Máy chủ chỉ phục vụ cũng nên có 8 GB RAM. Nếu không cần chỉ đường, chạy `docker compose -f ban-do/compose.yaml stop route` thì ba service còn lại dùng dưới 100 MB.
 
 ## Cách nhanh nhất: Dockerfile
 
@@ -53,6 +53,7 @@ Mở <http://localhost:8080>. Mọi thứ đi qua một cổng:
 - **Cổng mở ra mạng:** `-p 8080:8080` cho máy khác truy cập. Chỉ dùng trên máy này thì viết `-p 127.0.0.1:8080:8080`.
 - **Máy ít RAM:** thêm `-e ROUTE=off` để tắt chỉ đường, khi đó container dùng dưới 100 MB.
 - **Cập nhật dữ liệu:** chạy lại `docker build` với `--no-cache`, rồi tạo lại container.
+- **Lấy lại ổ đĩa sau khi dựng:** `docker builder prune` xoá cache của Docker, image vẫn còn.
 - **Có sẵn file đã sửa:** clone repo, đặt file cạnh Dockerfile với tên `vietnam-osmvn.osm.pbf` rồi `docker build -t ban-do .`. Khi đó không tải từ Geofabrik.
 
 Phần còn lại của trang này nói về lệnh `osmvn map`, hợp khi bạn muốn cập nhật định kỳ hoặc chạy từng service riêng.
