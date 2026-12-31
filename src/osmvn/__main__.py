@@ -1,5 +1,6 @@
 import argparse
 import csv
+import os
 import sys
 
 from . import __version__, check, download, fix
@@ -76,8 +77,17 @@ def main(argv=None):
         print(f"{len(issues)} lỗi" if issues else "Đạt", file=sys.stderr)
         return 1 if issues else 0
 
-    src = a.input if a.cmd == "fix" else download(a.cache, progress=_progress)
-    rep = fix(src, a.output, zh=a.zh, add_labels=not a.no_labels, overwrite=a.force)
+    if os.path.exists(a.output) and not a.force:
+        print(f"Lỗi: {a.output} đã có. Thêm -f để ghi đè.", file=sys.stderr)
+        return 1
+    try:
+        src = a.input if a.cmd == "fix" else download(a.cache, progress=_progress)
+        if a.cmd == "build":
+            print(file=sys.stderr)
+        rep = fix(src, a.output, zh=a.zh, add_labels=not a.no_labels, overwrite=a.force)
+    except (OSError, RuntimeError, ValueError) as e:
+        print(f"\nLỗi: {e}", file=sys.stderr)
+        return 1
     if a.report:
         with open(a.report, "w", newline="", encoding="utf-8-sig") as fh:
             csv.writer(fh).writerows([("loai", "doi_tuong", "chi_tiet"), *rep.changes])

@@ -8,6 +8,11 @@ Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](h
 
 - Lệnh `osmvn map up`, `update`, `status`, `down` dựng bản đồ tự host bằng các service viết bằng Rust. Xem [hướng dẫn](docs/tu-host.md).
 
+### Thay đổi
+
+- Lệnh tải tự thử lại và tải tiếp khi mất kết nối.
+- `build` và `fix` báo lỗi ngắn gọn thay cho traceback, và `build` dừng trước khi tải nếu file kết quả đã có.
+
 ## [0.1.0] - 2026-12-31
 
 ### Thêm mới

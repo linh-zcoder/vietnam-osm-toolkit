@@ -36,7 +36,7 @@ Khung này lấy luôn một phần các nước láng giềng. Muốn gọn hơ
 
 ### `osmvn build`
 
-Tải `vietnam-latest.osm.pbf` từ Geofabrik, đối chiếu MD5 rồi sửa. File gốc được giữ lại và chỉ tải lại khi Geofabrik có bản mới.
+Tải `vietnam-latest.osm.pbf` từ Geofabrik, đối chiếu MD5 rồi sửa. File gốc được giữ lại và chỉ tải lại khi Geofabrik có bản mới. Mất kết nối thì lệnh tự thử lại và tải tiếp phần còn thiếu.
 
 | Tuỳ chọn | Mặc định | Ý nghĩa |
 |---|---|---|
@@ -125,6 +125,8 @@ Không áp file diff của OSM lên file đã sửa. Nhãn thêm vào có thể 
 **`thieu_tinh` khi chạy `check`.** File không phủ hết cả nước, hoặc OSM vừa đổi tên một tỉnh. Nếu file phủ cả nước, hãy mở issue.
 
 **`thieu_quan_dao`.** File không có nhãn quần đảo, thường do chưa chạy `fix` hoặc đã dùng `--no-labels`.
+
+**`Không tải được ... sau 6 lần thử`.** Mạng của bạn không vào được Geofabrik, hoặc máy chủ đang bận. Chạy lại lệnh sau để tải tiếp phần dở. Vẫn không được thì tải [file này](https://download.geofabrik.de/asia/vietnam-latest.osm.pbf) bằng trình duyệt hoặc trên mạng khác, chép về rồi chạy `osmvn fix`.
 
 **`MD5 không khớp`.** Geofabrik đang thay file đúng lúc tải. Chạy lại sau vài phút.
 

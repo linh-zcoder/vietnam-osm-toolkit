@@ -4,7 +4,7 @@
 
 Tải file và đối chiếu MD5 với `url + ".md5"`. Trả về đường dẫn. Bỏ qua việc tải nếu `dst` đã đúng bản mới nhất. `progress(đã_tải, tổng)` được gọi sau mỗi MB.
 
-Báo `OSError` khi MD5 không khớp.
+Mất kết nối thì tự thử lại và tải tiếp phần còn thiếu. Báo `OSError` khi thử nhiều lần vẫn hỏng, hoặc khi MD5 không khớp.
 
 ## `osmvn.fix(src, dst, *, zh="sea", add_labels=True, overwrite=False)`
 

@@ -1,7 +1,7 @@
 <h1 align="center">Vietnam OSM Toolkit</h1>
 
 <p align="center">
-Bản đồ OpenStreetMap Việt Nam để tự host, với biển đảo và tỉnh thành đã được sửa đúng.<br>
+Bản đồ OpenStreetMap Việt Nam để tự host, đúng biển đảo và đủ 34 tỉnh thành.<br>
 <b>Tiếng Việt</b> · <a href="README.en.md">English</a>
 </p>
 
@@ -12,81 +12,137 @@ Bản đồ OpenStreetMap Việt Nam để tự host, với biển đảo và t�
 <a href="DATA_LICENSE.md"><img alt="Data: ODbL" src="https://img.shields.io/badge/data-ODbL-orange"></a>
 </p>
 
-Dữ liệu OSM gốc hiện Hoàng Sa và Trường Sa với tên tiếng Trung và ranh giới "Tam Sa". Ai tự host bản đồ cho người dùng Việt Nam cũng phải dò và sửa tay những chỗ này, rồi làm lại mỗi lần cập nhật.
+Dữ liệu OSM gốc hiện Hoàng Sa và Trường Sa với tên tiếng Trung và ranh giới "Tam Sa", còn có cả đường lưỡi bò. Ai tự host bản đồ cho người dùng Việt Nam cũng phải dò và sửa tay, rồi làm lại mỗi lần cập nhật.
 
-Gói `osmvn` trong repo này làm việc đó tự động, theo lập trường chính thức của Việt Nam: Hoàng Sa và Trường Sa là của Việt Nam. Tên đảo lấy từ danh mục địa danh do Bộ Tài nguyên và Môi trường ban hành ([Thông tư 33/2024/TT-BTNMT](https://mae.gov.vn/van-ban-phap-luat-514.htm)).
-
-Lib sửa thẳng file `.osm.pbf`, nên planetiler, tilemaker, osm2pgsql và các công cụ khác đọc PBF đều dùng được kết quả.
+`osmvn` làm việc đó tự động, theo lập trường chính thức của Việt Nam: Hoàng Sa và Trường Sa là của Việt Nam. Tên đảo theo danh mục địa danh nhà nước, kèm [Thông tư 33/2024/TT-BTNMT](https://mae.gov.vn/van-ban-phap-luat-514.htm).
 
 | Hoàng Sa | Trường Sa |
 |---|---|
 | ![Hoàng Sa: bản đồ OSM gốc sai, bản đã sửa đúng](docs/images/hoang-sa.png) | ![Trường Sa: bản đồ OSM gốc sai, bản đã sửa đúng](docs/images/truong-sa.png) |
 
-<sub>Dữ liệu OSM ngày 21/12/2026. Khung đỏ ở trên là bản gốc, **sai**. Khung xanh ở dưới là bản đã sửa, **đúng**. © những người đóng góp OpenStreetMap, ODbL.</sub>
+<sub>Khung đỏ ở trên là bản gốc, **sai**. Khung xanh ở dưới là bản đã sửa, **đúng**. Dữ liệu ngày 21/12/2026, cắt từ file OSM toàn cầu. © những người đóng góp OpenStreetMap, ODbL.</sub>
+
+**Mục lục:** [Chọn cách dùng](#chọn-cách-dùng) · [Yêu cầu máy](#yêu-cầu-máy) · [Cài đặt](#cài-đặt) · [Sửa dữ liệu](#cách-1-chỉ-sửa-dữ-liệu) · [Dựng bản đồ](#cách-2-dựng-cả-bản-đồ) · [Lib sửa những gì](#lib-sửa-những-gì) · [Nguồn dữ liệu](#nguồn-dữ-liệu-osm) · [Giới hạn](#giới-hạn-cần-biết)
+
+## Chọn cách dùng
+
+| Bạn cần | Dùng | Nhận được |
+|---|---|---|
+| Dữ liệu đúng để đưa vào hệ thống bản đồ đang có | `osmvn build` hoặc `osmvn fix` | File `.osm.pbf` đã sửa, đọc được bằng planetiler, tilemaker, osm2pgsql và các công cụ khác |
+| Một bản đồ chạy được ngay trên máy chủ của mình | `osmvn map up` | Trang bản đồ, tìm kiếm và chỉ đường, không cần API key |
+
+## Yêu cầu máy
+
+Mức dưới đây tính cho dữ liệu cả nước.
+
+| | Chỉ sửa dữ liệu | Dựng cả bản đồ |
+|---|---|---|
+| Phần mềm | Python 3.10 trở lên | Python 3.10 trở lên, [Docker](https://docs.docker.com/get-docker/) có Docker Compose |
+| CPU | 1 nhân | x86-64 có AVX2, hoặc ARM64. Nên có 4 nhân |
+| RAM | 1 GB | 8 GB, nên có 16 GB |
+| Ổ đĩa trống | 2 GB | 20 GB, nên dùng SSD |
+| Thời gian | 5 đến 8 phút, gồm cả tải | Thêm khoảng 7 phút sau khi có dữ liệu, chưa tính tải vùng biển |
+
+Số đo chi tiết: [sửa dữ liệu](docs/huong-dan.md#yêu-cầu-máy-chủ), [dựng bản đồ](docs/tu-host.md#yêu-cầu-máy).
 
 ## Cài đặt
 
-Cần Python 3.10 trở lên. Máy chủ cho riêng việc tải và sửa dữ liệu cả nước:
-
-| | Tối thiểu | Đo được trên file 414 MB |
-|---|---|---|
-| CPU | 1 nhân | 1 nhân 2,3 GHz, khoảng 5 phút |
-| RAM | 1 GB | Dùng khoảng 240 MB |
-| Ổ đĩa trống | 2 GB | File gốc và file kết quả, mỗi file 414 MB |
-
-Bước tạo tile và phục vụ bản đồ cần máy mạnh hơn, tuỳ công cụ bạn chọn. Xem thêm [yêu cầu chi tiết](docs/huong-dan.md#yêu-cầu-máy-chủ).
+Nên cài trong môi trường ảo, vì Ubuntu và Debian bản mới không cho `pip` cài thẳng vào hệ thống.
 
 ```bash
+python3 -m venv osmvn-env
+source osmvn-env/bin/activate      # Windows: osmvn-env\Scripts\activate
 pip install git+https://github.com/linh-zcoder/vietnam-osm-toolkit
+osmvn --version
 ```
 
-## Nguồn dữ liệu OSM
+Cần có `git` trên máy. Nếu Ubuntu báo thiếu `venv`, chạy `sudo apt install python3-venv git` trước.
 
-| Nguồn | Nội dung | Cập nhật |
-|---|---|---|
-| [Geofabrik Việt Nam](https://download.geofabrik.de/asia/vietnam.html) | File Việt Nam, khoảng 340 MB. `osmvn build` tải file này. Thiếu hình Hoàng Sa và phần lớn Trường Sa | Hằng ngày |
-| [Planet OSM](https://planet.openstreetmap.org/) | File toàn cầu, khoảng 97 GB | Hằng tuần |
-| [OSM trên AWS](https://registry.opendata.aws/osm/) | Bản sao chính thức của Planet OSM, không cần tài khoản | Hằng tuần |
-
-Cách cắt vùng Việt Nam từ file toàn cầu có trong [hướng dẫn](docs/huong-dan.md#cắt-việt-nam-từ-file-toàn-cầu).
-
-## Dùng nhanh
+## Cách 1: chỉ sửa dữ liệu
 
 ```bash
 # Tải bản mới nhất từ Geofabrik rồi sửa
 osmvn build -o vietnam.osm.pbf
 
-# Hoặc sửa file có sẵn, ghi mọi thay đổi ra CSV
-osmvn fix vietnam-latest.osm.pbf -o vietnam.osm.pbf --report thay-doi.csv
-
-# Kiểm tra lại. Còn lỗi thì thoát mã 1
+# Kiểm tra lại. In "Đạt" khi không còn lỗi, còn lỗi thì thoát mã 1
 osmvn check vietnam.osm.pbf
 ```
 
-Hoặc trong Python:
+Khi `build` xong, bạn sẽ thấy bảng tóm tắt như thế này. Số liệu lấy từ file Geofabrik ngày 31/12/2026:
+
+```text
+bo_don_vi_hanh_chinh: 4
+bo_duong_luoi_bo: 3
+bo_net_ranh_gioi: 17
+bo_tinh_cu: 2
+cat_don_vi_hanh_chinh: 17
+sua_the: 76
+them_nhan: 185
+tỉnh thành: 34/34
+-> vietnam.osm.pbf
+```
+
+Đã có sẵn file `.osm.pbf` thì dùng `fix`. File gốc không bị thay đổi.
+
+```bash
+osmvn fix vietnam-latest.osm.pbf -o vietnam-da-sua.osm.pbf --report thay-doi.csv
+```
+
+`thay-doi.csv` ghi từng thay đổi để bạn kiểm tra lại. [Cách đọc](docs/huong-dan.md#đọc-file-báo-cáo).
+
+Dùng trong Python:
 
 ```python
 import osmvn
 
-report = osmvn.fix("vietnam-latest.osm.pbf", "vietnam.osm.pbf")
+report = osmvn.fix("vietnam-latest.osm.pbf", "vietnam-py.osm.pbf")
 print(report.counts)
 print(report.provinces_missing)   # [] khi đủ 34 tỉnh thành
 ```
+
+Bước tiếp theo là [tạo tile từ file đã sửa](docs/huong-dan.md#tạo-tile-từ-file-đã-sửa).
+
+## Cách 2: dựng cả bản đồ
+
+| Cả nước, đủ Hoàng Sa và Trường Sa | Tìm kiếm và chỉ đường |
+|---|---|
+| ![Bản đồ Việt Nam với nhãn hai quần đảo](docs/images/ban-do-ca-nuoc.png) | ![Chỉ đường ở Thành phố Hồ Chí Minh](docs/images/chi-duong.png) |
+
+```bash
+osmvn map up
+```
+
+Lệnh này tải dữ liệu, sửa, tạo tile, chỉ mục tìm kiếm và đồ thị đường, rồi chạy bốn service bằng Docker. Xong thì mở <http://localhost:8080>. Bị ngắt giữa chừng thì chạy lại lệnh cũ, phần đã xong sẽ được bỏ qua.
+
+| Service | Việc | Công cụ | Cổng |
+|---|---|---|---|
+| `web` | Trang bản đồ mẫu | static-web-server, MapLibre | 8080 |
+| `tiles` | Tile, font và style | Martin | 3000 |
+| `search` | Tìm địa điểm, đổi toạ độ thành địa chỉ | Tachyon | 8789 |
+| `route` | Chỉ đường, vùng đi tới được | Itinera | 5000 |
+
+```bash
+osmvn map status    # xem service nào đang chạy
+osmvn map update    # tải dữ liệu mới và dựng lại
+osmvn map down      # dừng, giữ nguyên dữ liệu
+```
+
+Mặc định chỉ máy bạn mở được bản đồ. Cách đưa lên tên miền, gọi API từ ứng dụng và xử lý lỗi nằm trong [hướng dẫn dựng bản đồ](docs/tu-host.md).
 
 ## Lib sửa những gì
 
 | Phần | Cách xử lý |
 |---|---|
-| **Đảo, đá, bãi** | Đổi về tên Việt Nam theo [bảng 197 thực thể](docs/danh-sach-dao.md), trong đó 183 thực thể theo danh mục nhà nước. Thực thể chưa có trong OSM thì thêm nhãn |
-| **Tên Trung Quốc** | Bỏ chữ Hán, tên phiên âm (Yongxing, Sansha) và tên Việt dịch từ tên Trung Quốc (Tam Sa, Vĩnh Hưng) ở ngoài khơi |
-| **Đường lưỡi bò** | Xoá đường, nhãn và relation mang tên này. File Geofabrik ngày 31/12/2026 có ba relation như vậy |
+| **Đảo, đá, bãi** | Đổi về tên Việt Nam theo [bảng 197 thực thể](docs/danh-sach-dao.md), trong đó 183 thực thể theo danh mục nhà nước. Thực thể chưa có trong file thì thêm nhãn |
+| **Tên Trung Quốc** | Ở ngoài khơi, bỏ chữ Hán, tên phiên âm (Yongxing, Sansha) và tên Việt dịch từ tên Trung Quốc (Tam Sa, Vĩnh Hưng) |
+| **Đường lưỡi bò** | Xoá đường, nhãn và relation mang tên này |
 | **Ranh giới** | Xoá các đơn vị hành chính lập trái phép như "Tam Sa" và mọi vòng ranh giới trong hai quần đảo. Đường bờ biển được giữ |
 | **Tên biển** | "South China Sea" thành "Biển Đông" |
-| **Tỉnh thành** | Chuẩn hoá theo 34 đơn vị cấp tỉnh, gồm cả Đồng Nai, Quảng Ninh, Bắc Ninh lên thành phố năm 2026. Bỏ ranh giới tỉnh cũ còn sót |
+| **Tỉnh thành** | Chuẩn hoá theo 34 đơn vị cấp tỉnh, gồm cả Đồng Nai, Quảng Ninh, Bắc Ninh lên thành phố năm 2026. Bỏ ranh giới và nhãn tỉnh cũ còn sót |
 
 Tên tiếng Trung trên đất liền, như chùa và hội quán ở Chợ Lớn, được giữ nguyên. Thêm `--zh all` nếu muốn dọn cả file.
 
-Kết quả đo trên dữ liệu cả nước ngày 21/12/2026, cắt từ file toàn cầu (51 triệu node):
+Kết quả đo trên dữ liệu cả nước ngày 21/12/2026, cắt từ file toàn cầu:
 
 | | Trước | Sau |
 |---|---:|---:|
@@ -94,31 +150,41 @@ Kết quả đo trên dữ liệu cả nước ngày 21/12/2026, cắt từ file
 | Nét ranh giới ngoài khơi | 89 | 0 |
 | Tỉnh thành nhận diện được | 34/34 | 34/34 |
 
-Thời gian chạy khoảng 4 đến 6 phút, chưa tính lúc tải.
+Lý do đằng sau từng cách xử lý nằm trong [quy tắc dữ liệu](docs/quy-tac-du-lieu.md).
+
+## Nguồn dữ liệu OSM
+
+| Nguồn | Nội dung | Cập nhật |
+|---|---|---|
+| [Geofabrik Việt Nam](https://download.geofabrik.de/asia/vietnam.html) | File Việt Nam, khoảng 340 MB. `osmvn build` và `osmvn map up` tải file này | Hằng ngày |
+| [Planet OSM](https://planet.openstreetmap.org/) | File toàn cầu, khoảng 97 GB | Hằng tuần |
+| [OSM trên AWS](https://registry.opendata.aws/osm/) | Bản sao chính thức của Planet OSM, không cần tài khoản | Hằng tuần |
+
+File Geofabrik **không có dữ liệu Hoàng Sa và thiếu phần lớn Trường Sa**. Lib thêm nhãn cho mọi đảo còn thiếu, nhưng không thêm được rạn san hô hay công trình trên đảo. Muốn đủ hình, hãy [cắt từ file toàn cầu](docs/huong-dan.md#cắt-việt-nam-từ-file-toàn-cầu).
 
 ## Giới hạn cần biết
 
 - **Không thay cho thẩm định.** Lib giúp dữ liệu đúng hơn, nhưng bản đồ xuất bản vẫn phải theo quy định của pháp luật Việt Nam về đo đạc và bản đồ.
 - **Tên ngoài danh mục.** 14 thực thể trong bảng, như Bãi Cỏ Mây và Bãi Tư Chính, không có trong hai mục Hoàng Sa và Trường Sa của danh mục. Tên của chúng lấy từ nguồn khác và được đánh dấu riêng.
-- **Hình đảo trong file Geofabrik.** File này không có dữ liệu Hoàng Sa và thiếu phần lớn Trường Sa. `osmvn build` thêm nhãn cho mọi đảo còn thiếu, nhưng không có đường bờ, rạn san hô hay công trình trên đảo. Muốn đủ hình, hãy [cắt từ file toàn cầu](docs/huong-dan.md#cắt-việt-nam-từ-file-toàn-cầu).
+- **Tên nước ngoài còn lại.** Vài bãi, đá không có trong bảng vẫn hiện tên theo OSM, ví dụ Brown Reef hay Kota Reef.
 - **Đường lưỡi bò.** Lib nhận diện theo tên. Đường không có tên và không thuộc relation có tên sẽ không bị phát hiện.
 - **Ranh giới Đặc khu Trường Sa.** File đã sửa không còn ranh giới này. [Lý do](docs/quy-tac-du-lieu.md#vì-sao-bỏ-cả-vòng-ranh-giới-của-việt-nam).
-- **Tên nước ngoài còn lại.** Vài bãi, đá không có trong bảng vẫn hiện tên theo OSM, ví dụ Brown Reef hay Kota Reef.
-- **Lớp ngoài OSM.** Công cụ tạo tile có thể vẽ thêm dữ liệu Natural Earth ở zoom thấp, và lib không sửa được lớp đó. [Cách kiểm tra](docs/huong-dan.md#kiểm-tra-lớp-natural-earth).
+- **Lớp ngoài OSM.** Nếu bạn tự tạo tile, công cụ có thể vẽ thêm dữ liệu Natural Earth ở zoom thấp, và lib không sửa được lớp đó. [Cách kiểm tra](docs/huong-dan.md#kiểm-tra-lớp-natural-earth).
+- **Bản đồ tự host.** Mới chạy thử trên Linux x86-64, chưa thử trên macOS, Windows và ARM. Chưa có chế độ chỉ đường cho xe máy. [Các giới hạn khác](docs/tu-host.md#giới-hạn).
 
 ## Tài liệu
 
-- [Hướng dẫn sử dụng](docs/huong-dan.md): lệnh, tạo tile, cập nhật định kỳ, xử lý sự cố
-- [Dựng bản đồ tự host](docs/tu-host.md): hiển thị, tìm kiếm và chỉ đường bằng service Rust, cài bằng một lệnh
+- [Hướng dẫn sử dụng](docs/huong-dan.md): mọi lệnh và tuỳ chọn, tạo tile, cập nhật định kỳ, xử lý sự cố
+- [Dựng bản đồ tự host](docs/tu-host.md): cài đặt, gọi API, đưa lên máy chủ
 - [Quy tắc dữ liệu](docs/quy-tac-du-lieu.md): lib quyết định sửa hay giữ như thế nào
-- [Danh sách đảo, đá, bãi](docs/danh-sach-dao.md)
+- [Danh sách đảo, đá, bãi](docs/danh-sach-dao.md): tên, toạ độ, số thứ tự trong danh mục
 - [API Python](docs/api.md)
-- [Đóng góp](CONTRIBUTING.md) · [Lịch sử thay đổi](CHANGELOG.md)
+- [Lịch sử thay đổi](CHANGELOG.md)
 
 ## Đóng góp
 
-Phần cần giúp nhất là tên Việt có nguồn cho các bãi, đá chưa có trong bảng. Thấy tên sai hay còn thiếu, hãy [mở issue](https://github.com/linh-zcoder/vietnam-osm-toolkit/issues/new/choose) kèm nguồn.
+Thấy tên sai, thiếu đảo hay lệnh chạy lỗi, hãy [mở issue](https://github.com/linh-zcoder/vietnam-osm-toolkit/issues/new/choose). Sửa tên thì kèm nguồn. Muốn gửi code, đọc [hướng dẫn đóng góp](CONTRIBUTING.md) trước.
 
 ## Giấy phép
 
-Code theo giấy phép [MIT](LICENSE). Dữ liệu bản đồ theo [ODbL](DATA_LICENSE.md): bản đồ dùng file này phải ghi "© những người đóng góp OpenStreetMap".
+Code theo giấy phép [MIT](LICENSE). Dữ liệu bản đồ theo [ODbL](DATA_LICENSE.md): bản đồ dùng file này phải ghi "© những người đóng góp OpenStreetMap". Các service của `osmvn map` có giấy phép riêng, trong đó Itinera dùng AGPL-3.0. [Chi tiết](docs/tu-host.md#giới-hạn).
