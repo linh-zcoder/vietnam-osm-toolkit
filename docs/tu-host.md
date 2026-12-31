@@ -125,6 +125,7 @@ Bản đồ phải ghi nguồn "© OpenMapTiles © những người đóng góp 
 ## Biển đảo trên bản đồ
 
 - Nhãn Hoàng Sa, Trường Sa và Biển Đông lấy thẳng từ bảng tên của `osmvn`, nên hiện ngay khi nhìn cả nước.
+- File Geofabrik không có dữ liệu Hoàng Sa và thiếu phần lớn Trường Sa. Nhãn đảo và kết quả tìm kiếm vẫn đủ vì lấy từ bảng của `osmvn`, nhưng chi tiết trên đảo như đường, nhà thì không có.
 - Style không vẽ ranh giới trên biển.
 - Tile không dùng Natural Earth, nên không có lớp dữ liệu nào chưa qua `osmvn` ngoài hình vùng biển.
 
