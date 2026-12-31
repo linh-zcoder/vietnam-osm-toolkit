@@ -2,7 +2,7 @@
 
 Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](https://semver.org/).
 
-## [1.0.0]
+## [1.0.0] - 2026-12-31
 
 Bản phát hành đầu tiên.
 

@@ -16,7 +16,7 @@ docker run -d --name ban-do --restart unless-stopped -p 127.0.0.1:8080:8080 ban-
 **Lệnh `osmvn`**, cần thêm Python, hợp khi bạn cập nhật dữ liệu thường xuyên:
 
 ```bash
-pip install git+https://github.com/linh-zcoder/vietnam-osm-toolkit
+pip install osmvn
 osmvn map up
 ```
 
