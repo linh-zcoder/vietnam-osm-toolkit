@@ -30,7 +30,7 @@
 		}
 	}
 	handle_path /route/* {
-		reverse_proxy {$ROUTE:127.0.0.1:5000} {
+		reverse_proxy {$ROUTE:127.0.0.1:8002} {
 			header_down -Access-Control-Allow-Origin
 		}
 	}

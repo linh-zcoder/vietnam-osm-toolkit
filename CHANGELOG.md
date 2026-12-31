@@ -6,7 +6,7 @@ Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](h
 
 ### Thêm mới
 
-- Lệnh `osmvn map up`, `update`, `status`, `down` dựng bản đồ tự host bằng các service viết bằng Rust, chạy sau một cổng. Ghi tên service sau `up` để chỉ chạy những cái cần. Xem [hướng dẫn](docs/tu-host.md).
+- Lệnh `osmvn map up`, `update`, `status`, `down` dựng bản đồ tự host bằng Martin, Tachyon và Valhalla, chạy sau một cổng, có chỉ đường xe máy. Ghi tên service sau `up` để chỉ chạy những cái cần. Xem [hướng dẫn](docs/tu-host.md).
 - `Dockerfile` dựng cả bản đồ thành một image, chạy bằng một lệnh `docker run`.
 
 ### Thay đổi

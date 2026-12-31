@@ -14,7 +14,7 @@ try:
         _fetch(WATER_URL, stack.root / "data/water-polygons-split-3857.zip")
     elif step == "web":
         stack.assets()
-        for d in ("tiles", "search", "route"):  # COPY trong Dockerfile cần thư mục có thật
+        for d in ("tiles", "search"):  # COPY trong Dockerfile cần thư mục có thật
             (stack.root / d).mkdir(exist_ok=True)
     elif step in stack.services:
         stack.build(stack.root / "data/vietnam.osm.pbf", [step])

@@ -24,11 +24,11 @@ osmvn map up
 
 ## Chọn service
 
-| Service | Việc | Công cụ, viết bằng Rust |
+| Service | Việc | Công cụ |
 |---|---|---|
-| `tiles` | Tile, font và style của bản đồ | [Martin](https://github.com/maplibre/martin) |
-| `search` | Tìm địa điểm, đổi toạ độ thành địa chỉ | [Tachyon](https://github.com/marselnenaj/tachyon) |
-| `route` | Chỉ đường, vùng đi tới được | [Itinera](https://github.com/GeoLang/itinera) |
+| `tiles` | Tile, font và style của bản đồ | [Martin](https://github.com/maplibre/martin), viết bằng Rust |
+| `search` | Tìm địa điểm, đổi toạ độ thành địa chỉ | [Tachyon](https://github.com/marselnenaj/tachyon), viết bằng Rust |
+| `route` | Chỉ đường xe máy, ô tô, xe đạp, đi bộ. Vùng đi tới được | [Valhalla](https://github.com/valhalla/valhalla), viết bằng C++ |
 
 Mặc định chạy cả ba. Ghi tên service để chỉ dựng và chạy những cái bạn cần:
 
@@ -44,18 +44,31 @@ Trang bản đồ mẫu và cổng chung do [Caddy](https://caddyserver.com/) ph
 
 ## Yêu cầu máy
 
-| | Đủ ba service | Chỉ `tiles search` |
+Mức dưới đây tính cho dữ liệu cả nước, đủ ba service.
+
+| | Tối thiểu | Nên có |
 |---|---|---|
-| RAM lúc dựng | 8 GB, nên có 16 GB (đo được cao nhất 7,6 GB) | 6 GB (đo được cao nhất 4,5 GB) |
-| RAM lúc chạy | 4-5,5 GB | dưới 100 MB |
-| CPU | x86-64 có AVX2 (đời 2013-2015 trở đi) | x86-64 có AVX2, hoặc ARM64 |
+| RAM để dựng | 6 GB, trong đó Docker dùng được 5 GB | 8 GB |
+| RAM để chạy | 1 GB | 2 GB |
+| CPU | 2 nhân, 64-bit. Máy x86 cần có AVX2 (đời 2013-2015 trở đi) | 4 nhân |
+| Ổ đĩa trống | 12 GB cho `osmvn map`, 20 GB cho `docker build` | Ổ SSD |
+| Phần mềm | [Docker](https://docs.docker.com/get-docker/) | Thêm Python 3.10 trở lên nếu dùng `osmvn map` |
 
-- Trên macOS và Windows, RAM ở đây là phần cấp cho Docker.
-- `route` chưa chạy trên ARM, gồm cả Mac chip M, vì Itinera chỉ có image x86-64.
-- Ổ đĩa trống: 10 GB cho `osmvn map`, 20 GB cho `docker build` vì Docker giữ thêm cache. `docker builder prune` xoá cache sau khi dựng.
-- Python 3.10 trở lên nếu dùng `osmvn map`.
+- Trên macOS và Windows, vào phần Resources của Docker Desktop để cấp đủ RAM.
+- Dựng xong, `osmvn map` giữ khoảng 3,5 GB trên ổ đĩa. Với Dockerfile, chạy `docker builder prune` để xoá cache.
+- Máy chủ yếu thì dựng ở máy khác rồi chép sang: `docker push`, `docker save`, hoặc chép cả thư mục `ban-do`.
 
-Đo với dữ liệu cả nước từ Geofabrik, máy 4 nhân, 16 GB RAM: `osmvn map up` mất 10 phút 26 giây gồm cả tải, kết quả nặng 3,3 GB.
+Số đo trên máy 4 nhân, 16 GB RAM:
+
+| Bước | Thời gian | RAM cao nhất | Kết quả |
+|---|---:|---:|---:|
+| Tải từ Geofabrik và sửa | gần 4 phút | | |
+| Tạo tile | 4 phút | 4,1 GB | 390-430 MB |
+| Tạo chỉ mục tìm kiếm | 1 phút | 1,4 GB | 30 MB |
+| Tạo đồ thị đường | 3 phút | 4,8 GB | 1,2 GB |
+| **Khi đang chạy, cả bốn container** | | **khoảng 260 MB** | |
+
+Hai bước nặng nhất đã được chạy trọn với Docker giới hạn đúng 5 GB. Bước tạo đồ thị đường bị lỗi khi chỉ có 3 GB.
 
 ## Lệnh
 
@@ -91,14 +104,18 @@ curl 'http://localhost:8080/search/api?q=ho+hoan+kiem&limit=5'
 # Toạ độ thành địa chỉ
 curl 'http://localhost:8080/search/reverse?lat=21.0285&lon=105.8542'
 
-# Chỉ đường Hà Nội - Hải Phòng, toạ độ theo thứ tự vĩ độ,kinh độ
-curl 'http://localhost:8080/route/route?from=21.0285,105.8542&to=20.8449,106.6881&profile=car'
+# Chỉ đường xe máy Hà Nội - Hải Phòng, lời dẫn tiếng Việt
+curl -G 'http://localhost:8080/route/route' --data-urlencode 'json={
+  "locations": [{"lat": 21.0285, "lon": 105.8542}, {"lat": 20.8449, "lon": 106.6881}],
+  "costing": "motor_scooter", "language": "vi-VN"}'
 
-# Vùng đi tới được trong 15 phút
-curl 'http://localhost:8080/route/isochrone?lat=21.0285&lon=105.8542&max_seconds=900'
+# Vùng xe máy đi tới được trong 15 phút, trả về GeoJSON
+curl -G 'http://localhost:8080/route/isochrone' --data-urlencode 'json={
+  "locations": [{"lat": 21.0285, "lon": 105.8542}],
+  "costing": "motor_scooter", "contours": [{"time": 15}]}'
 ```
 
-`profile` nhận `car`, `truck`, `bicycle`, `pedestrian`. Tham số đầy đủ nằm trong tài liệu của [Tachyon](https://github.com/marselnenaj/tachyon#http-api--operations) và [Itinera](https://github.com/GeoLang/itinera#api-endpoints).
+`costing` nhận `motor_scooter` (xe máy, không đi cao tốc), `auto`, `truck`, `bicycle`, `pedestrian` và các loại khác. Tham số đầy đủ nằm trong tài liệu của [Tachyon](https://github.com/marselnenaj/tachyon#http-api--operations) và [Valhalla](https://valhalla.github.io/valhalla/).
 
 ## Đưa lên máy chủ
 
@@ -117,8 +134,6 @@ Cập nhật hằng tuần bằng cron:
 ```cron
 0 2 * * 0  osmvn map update --dir /srv/ban-do
 ```
-
-Máy chủ yếu thì dựng ở máy khác rồi chép sang: `docker push`, `docker save`, hoặc chép cả thư mục `ban-do`.
 
 ## Nguồn dữ liệu
 
@@ -139,17 +154,16 @@ Bản đồ phải ghi nguồn "© OpenMapTiles © những người đóng góp 
 
 ## Giới hạn
 
-- **Đã thử tới đâu:** mới chạy trên Linux x86-64. Chưa thử macOS, Windows, ARM, chạy sau tên miền thật và `update` sang dữ liệu mới hơn.
-- **Xe máy:** Itinera chưa có chế độ này. Dùng `car` thì thời gian và đường đi có thể sai.
-- **Tốc độ chỉ đường:** trong thành phố vài chục mili giây, Hà Nội - Hải Phòng dưới 1 giây, Hà Nội - TP.HCM khoảng 6 giây. Không tính tắc đường. Sau khi service khởi động lại, yêu cầu đầu tiên có thể mất 10 giây.
-- **Không tìm được đường:** một số điểm trả về lỗi 404, nhất là với xe đạp. Hãy xử lý trường hợp này trong ứng dụng.
+- **Đã thử tới đâu:** mới chạy trên Linux x86-64. Các image đều có bản ARM64 nhưng chưa thử. macOS, Windows, chạy sau tên miền thật và `update` sang dữ liệu mới hơn cũng chưa thử.
+- **Chỉ đường xe máy:** tuyến và thời gian dựa trên thẻ đường của OSM và cách tính chung của Valhalla, chưa chỉnh riêng cho Việt Nam. Đường cấm xe máy theo giờ có thể còn thiếu.
+- **Giao thông:** thời gian đi không tính tắc đường.
 - **Số nhà:** chỉ tìm được số nhà đã có trong OSM, ở Việt Nam còn thiếu nhiều.
-- **Giấy phép:** Itinera dùng [AGPL-3.0](https://github.com/GeoLang/itinera/blob/main/LICENSE). Ai sửa mã Itinera rồi cho người khác dùng qua mạng thì phải công bố phần sửa. Martin và Tachyon dùng giấy phép MIT hoặc Apache.
+- **Giấy phép:** Valhalla dùng MIT. Martin và Tachyon dùng MIT hoặc Apache-2.0. Caddy dùng Apache-2.0.
 
 ## Xử lý sự cố
 
 - **Xem log:** `docker compose -f ban-do/compose.yaml logs`, hoặc `docker logs ban-do` với Dockerfile.
-- **Lỗi mã 137:** hết RAM. Tăng bộ nhớ cho Docker, bỏ `route`, hoặc dựng ở máy mạnh hơn.
+- **Lỗi mã 137:** hết RAM lúc dựng. Tăng bộ nhớ cho Docker hoặc dựng ở máy mạnh hơn. Chạy lại `osmvn map up` thì không phải làm lại phần đã xong.
 - **Cổng 8080 đã bị chiếm:** thêm `--port 9000`, hoặc `-p 9000:8080` với Dockerfile.
 
 Vẫn lỗi thì [mở issue](https://github.com/linh-zcoder/vietnam-osm-toolkit/issues/new/choose).

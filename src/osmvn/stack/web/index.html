@@ -27,7 +27,7 @@
     <input id="q" type="search" placeholder="Tìm địa điểm, tên đường" aria-label="Tìm địa điểm" autocomplete="off">
     <div id="modes">
       <select id="profile" aria-label="Phương tiện">
-        <option value="car">Ô tô</option><option value="bicycle">Xe đạp</option><option value="pedestrian">Đi bộ</option>
+        <option value="motor_scooter">Xe máy</option><option value="auto">Ô tô</option><option value="bicycle">Xe đạp</option><option value="pedestrian">Đi bộ</option>
       </select>
       <button id="clear" type="button">Xoá đường đi</button>
     </div>
@@ -85,13 +85,20 @@ async function search() {
 $('q').oninput = () => { clearTimeout(timer); timer = setTimeout(search, 200); };
 $('form').onsubmit = e => { e.preventDefault(); search(); };
 
-// Chỉ đường: Itinera nhận và trả toạ độ theo thứ tự lat,lon.
-const TURN = { Depart: 'Xuất phát', Arrive: 'Đến nơi', Continue: 'Đi tiếp', UTurn: 'Quay đầu', Merge: 'Nhập làn',
-  TurnLeft: 'Rẽ trái', TurnRight: 'Rẽ phải', TurnSlightLeft: 'Chếch trái', TurnSlightRight: 'Chếch phải',
-  TurnSharpLeft: 'Ngoặt trái', TurnSharpRight: 'Ngoặt phải' };
-const turn = m => typeof m === 'string' ? TURN[m] || m
-  : m.Roundabout ? `Vào vòng xuyến, ra lối thứ ${m.Roundabout.exit_number}`
-  : m.Fork ? (m.Fork.direction === 'Left' ? 'Đi nhánh trái' : 'Đi nhánh phải') : '';
+// Chỉ đường: Valhalla trả hình dạng đường ở dạng polyline với 6 chữ số thập phân.
+function decode(text) {
+  const out = [];
+  for (let i = 0, lat = 0, lon = 0; i < text.length;) {
+    const next = () => {
+      let n = 0, shift = 0, b;
+      do { b = text.charCodeAt(i++) - 63; n |= (b & 31) << shift; shift += 5; } while (b >= 32);
+      return n & 1 ? ~(n >> 1) : n >> 1;
+    };
+    lat += next(); lon += next();
+    out.push([lon / 1e6, lat / 1e6]);
+  }
+  return out;
+}
 const km = m => m < 1000 ? `${Math.round(m)} m` : `${(m / 1000).toFixed(1)} km`;
 const time = s => s < 3600 ? `${Math.max(1, Math.round(s / 60))} phút` : `${Math.floor(s / 3600)} giờ ${Math.round(s % 3600 / 60)} phút`;
 let pins = [];
@@ -105,16 +112,16 @@ function clear() {
 }
 async function route() {
   if (pins.length < 2) return say('Bấm điểm đến.');
-  const [from, to] = pins.map(p => p.getLngLat()).map(p => `${p.lat},${p.lng}`);
+  const locations = pins.map(p => p.getLngLat()).map(({ lat, lng }) => ({ lat, lon: lng }));
   say('Đang tìm đường…');
   try {
-    const r = await fetch(`${api.route}/route?` + new URLSearchParams({ from, to, profile: $('profile').value }));
+    const json = JSON.stringify({ locations, costing: $('profile').value, language: 'vi-VN' });
+    const r = await fetch(`${api.route}/route?` + new URLSearchParams({ json }));
     if (!r.ok) { $('steps').replaceChildren(); map.getSource('route').setData(line([])); return say('Không có đường nối hai điểm này.'); }
-    const d = await r.json();
-    map.getSource('route').setData(line(d.geometry.map(([lat, lon]) => [lon, lat])));
-    say(`${km(d.distance_m)}, khoảng ${time(d.duration_s)}`);
-    $('steps').replaceChildren(...d.steps.map(s =>
-      item([turn(s.maneuver), s.name].filter(Boolean).join(' · '), s.distance_m ? km(s.distance_m) : '')));
+    const { summary, legs: [leg] } = (await r.json()).trip;
+    map.getSource('route').setData(line(decode(leg.shape)));
+    say(`${km(summary.length * 1000)}, khoảng ${time(summary.time)}`);
+    $('steps').replaceChildren(...leg.maneuvers.map(m => item(m.instruction, m.length ? km(m.length * 1000) : '')));
   } catch { say('Service chỉ đường chưa trả lời.'); }
 }
 map.on('load', () => {

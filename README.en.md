@@ -26,10 +26,10 @@ For the whole country:
 | | Correct data only | Full map |
 |---|---|---|
 | Software | Python 3.10+ | [Docker](https://docs.docker.com/get-docker/) with Docker Compose. Python 3.10+ if you use the `osmvn` command |
-| CPU | 1 core | x86-64 with AVX2, 4 cores recommended. Routing does not run on ARM yet, including Apple silicon |
-| RAM | 1 GB | 8 GB, 16 GB recommended. Without routing: 6 GB to build, under 100 MB to run |
-| Free disk | 2 GB | 10 GB for `osmvn map up`, 20 GB for `docker build` |
-| Time, including download | 5 to 8 minutes | About 11 minutes on 4 cores, 16 GB RAM and a fast connection |
+| CPU | 1 core | 2 cores, 64-bit, 4 recommended. x86 machines need AVX2 |
+| RAM | 1 GB | 6 GB to build, 8 GB recommended. 1 GB is enough to run |
+| Free disk | 2 GB | 12 GB for `osmvn map up`, 20 GB for `docker build` |
+| Time, including download | 5 to 8 minutes | About 12 minutes on 4 cores, 16 GB RAM and a fast connection |
 
 ## Install
 
@@ -71,7 +71,7 @@ osmvn map update    # fetch new data and rebuild
 osmvn map down
 ```
 
-Services: `tiles` (Martin), `search` (Tachyon) and `route` (Itinera), all behind port 8080. By default only your own machine can open the map.
+Services: `tiles` (Martin), `search` (Tachyon) and `route` (Valhalla, including motorbikes), all behind port 8080. By default only your own machine can open the map.
 
 Without Python, use the Dockerfile:
 
@@ -113,8 +113,8 @@ The Geofabrik extract **has no data for Hoàng Sa and lacks most of Trường Sa
 - The nine-dash line rule matches by name. An unnamed line outside a named relation is not detected.
 - The output has no boundary for the Trường Sa special zone, because OSM only draws part of it.
 - If you build your own tiles, the tool may add Natural Earth layers at low zoom. `osmvn` cannot correct those.
-- The self-hosted map has only been tested on Linux x86-64. It does not fully run on ARM, because the routing image is x86-64 only. Routing has no motorbike profile yet.
+- The self-hosted map has only been tested on Linux x86-64, not yet on macOS, Windows or ARM.
 
 ## License
 
-Code is [MIT](LICENSE). Map data is © OpenStreetMap contributors under the [ODbL](DATA_LICENSE.md). The services started by `osmvn map` have their own licenses. Itinera uses AGPL-3.0.
+Code is [MIT](LICENSE). Map data is © OpenStreetMap contributors under the [ODbL](DATA_LICENSE.md). The services started by `osmvn map` have their own permissive licenses.

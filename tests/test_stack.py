@@ -26,6 +26,9 @@ class FakeDocker:
                 out = self.root / cmd[cmd.index(flag) + 1].removeprefix("/w/")
                 (out / "vn.idx" if flag == "--out" else out).write_bytes(b"x")
 
+        if "/w/valhalla.sh" in cmd:
+            (self.root / cmd[-2].removeprefix("/w/")).write_bytes(b"x")
+
     def services(self):
         return [next(k for k, v in S.IMAGES.items() if v in c) for c in self.calls if "run" in c]
 
@@ -78,12 +81,12 @@ def test_new_data_rebuilds_everything(env):
 def test_failed_build_keeps_the_old_map(env):
     root, docker, pbf = env
     S.Stack(root).up(pbf)
-    (root / "route/graph.bin").write_bytes(b"ban cu")
+    (root / "route/valhalla.tar").write_bytes(b"ban cu")
     pbf.write_bytes(b"du lieu moi hon")
-    docker.fail = "import"
+    docker.fail = "/w/valhalla.sh"
     with pytest.raises(S.StackError):
         S.Stack(root).up(pbf)
-    assert (root / "route/graph.bin").read_bytes() == b"ban cu"
+    assert (root / "route/valhalla.tar").read_bytes() == b"ban cu"
     docker.fail = None
     docker.calls.clear()
     S.Stack(root).up(pbf)
