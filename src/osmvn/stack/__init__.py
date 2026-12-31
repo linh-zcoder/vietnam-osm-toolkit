@@ -143,7 +143,7 @@ class Stack:
         if out.exists() and not refresh:
             return out
         self.log("• Tải dữ liệu OSM từ Geofabrik và sửa biển đảo, tỉnh thành")
-        out.parent.mkdir(exist_ok=True)
+        out.parent.mkdir(parents=True, exist_ok=True)
         raw = out.with_name("vietnam-latest.osm.pbf")
         download(raw)
         self._step("data", [self._sig(raw)], "data/vietnam.osm.pbf", "Sửa dữ liệu bằng osmvn",
