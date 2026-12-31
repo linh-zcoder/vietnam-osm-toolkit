@@ -114,7 +114,7 @@ class Plan:
                 # chỉ xoá way không dùng chung với relation nào khác ngoài các đường lưỡi bò
                 self.drop_ways.update(r for t, r in geo if t == "w" and way_rels[r] <= dash)
                 continue
-            if _sea_claim(tags) and not inside and not rules.is_physical(tags):
+            if _sea_claim(tags) and not rules.is_physical(tags):
                 self.drop_rels.add(rid)
                 rep.add("bo_don_vi_hanh_chinh", f"r{rid}", tags.get("name", ""))
                 continue

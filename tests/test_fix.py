@@ -156,6 +156,21 @@ def test_hollow_claims_and_old_province_labels(tmp_path):
     assert [k for k in got if k[0] == "r"] == ["r21", "r23"]
 
 
+def test_partly_present_claim_removed_in_one_pass(tmp_path):
+    # Geofabrik: vài way có trong file, phần còn lại thiếu. Một lần fix phải sạch, không chỉ cắt bớt
+    w = osmium.SimpleWriter(str(tmp_path / "a.osm.pbf"))
+    for i, p in enumerate([(112.9, 9.5), (112.8, 9.6)], 1):
+        w.add_node(m.Node(id=i, version=1, location=p))
+    w.add_way(m.Way(id=10, version=1, nodes=[1, 2], tags={"boundary": "administrative"}))
+    for i, t in enumerate([{"boundary": "administrative", "name": "南沙区", "division_code": "460303"},
+                           {"boundary": "disputed", "claimed_by": "CN;VN", "name": "Spratly Islands"}], 20):
+        w.add_relation(m.Relation(id=i, version=1, tags=t, members=[("w", 10, "outer"), ("w", 999, "outer")]))
+    w.close()
+    fix(tmp_path / "a.osm.pbf", tmp_path / "b.osm.pbf")
+    assert not [k for k in load(tmp_path / "b.osm.pbf") if k[0] in "wr"]
+    assert {k for k, _, _ in check(tmp_path / "b.osm.pbf")} == {"thieu_tinh"}
+
+
 def test_reef_tagged_as_locality():
     t = R.fix_zone_tags({"place": "locality", "name": "Dickinson Reef"}, "truong_sa", 115.7907, 10.5361)
     assert t["name"] == "Đá Triêm Đức"
