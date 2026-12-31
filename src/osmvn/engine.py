@@ -103,8 +103,8 @@ class Plan:
             if not inside or rules.is_physical(tags) or not (
                     rules.is_claim_boundary(tags) or tags.get("boundary") in rules.AREA_BOUNDARIES):
                 continue
-            # Trong hai quần đảo bỏ mọi vòng ranh giới, kể cả của Việt Nam: OSM chỉ khoanh những đảo
-            # Việt Nam đang giữ, để lại thì bản đồ hoá ra chia đôi quần đảo.
+            # Trong hai quần đảo bỏ mọi vòng ranh giới, kể cả của Việt Nam: OSM chỉ khoanh
+            # lẻ tẻ vài đảo, để lại thì bản đồ hoá ra chia cắt quần đảo.
             inside = [(t, r) for t, r in inside if (s.ways[r][0] if t == "w" else s.nodes[r]) != "bien_dong"] \
                 if rules.is_vietnamese_admin(tags) or not self._foreign_here(tags, inside, strict=True) else inside
             if not inside:
@@ -175,7 +175,7 @@ def _label_nodes(rules, present, first_id):
             tags["natural"] = f["place"]
         if f["en"]:
             tags["name:en"] = f["en"]
-        if f["vi"] not in ("Bãi Tư Chính", "Bãi Phúc Nguyên", "Bãi Phúc Tần", "Bãi Huyền Trân", "Bãi Quế Đường", "Bãi Vũng Mây"):
+        if "shelf" not in f:  # thềm lục địa phía nam không thuộc Đặc khu Trường Sa
             tags["is_in"] = where[f["zone"]]
         yield osmium.osm.mutable.Node(id=nid, version=1, visible=True, location=(f["lon"], f["lat"]), tags=tags), f
         nid += ID_GAP

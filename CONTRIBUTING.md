@@ -4,11 +4,11 @@ Cảm ơn bạn đã muốn giúp. Issue và pull request viết tiếng Việt 
 
 ## Sửa hoặc bổ sung tên đảo
 
-1. Sửa bảng trong `tools/build_data.py`. Mỗi dòng gồm: vùng, tên Việt, tên Anh, phiên âm, chữ Hán, vĩ độ, kinh độ, loại, tên khác.
+1. Sửa bảng trong `tools/build_data.py`. Mỗi dòng gồm: số thứ tự trong danh mục (hoặc `x`), tên Việt, tên quốc tế, phiên âm, chữ Hán, vĩ độ, kinh độ, loại, tên khác.
 2. Chạy `python tools/build_data.py` để sinh lại dữ liệu và danh sách trong `docs/`.
 3. Mở pull request **kèm nguồn**.
 
-Thứ tự ưu tiên của nguồn: văn bản và bản đồ của cơ quan Nhà nước Việt Nam, sau đó là tài liệu học thuật, rồi đến Wikipedia và OSM.
+Thứ tự ưu tiên của nguồn: danh mục kèm [Thông tư 33/2024/TT-BTNMT](https://mae.gov.vn/van-ban-phap-luat-514.htm), văn bản và bản đồ khác của cơ quan nhà nước Việt Nam, sau đó là tài liệu học thuật, rồi đến Wikipedia và OSM.
 
 Không sửa trực tiếp `places.json`, vì file này được sinh tự động.
 
@@ -28,7 +28,7 @@ pytest
 
 ## Sửa trên OSM hay sửa ở đây?
 
-Lỗi thực tế như vị trí, hình dạng hay lỗi chính tả nên sửa thẳng trên OpenStreetMap để mọi người cùng hưởng. Đừng sửa OSM chỉ để đổi cách thể hiện chủ quyền: cộng đồng OSM vẽ theo [kiểm soát thực tế](https://wiki.openstreetmap.org/wiki/Disputed_territories) và sẽ hoàn tác. `osmvn` có mặt để lo phần đó.
+Lỗi thực tế như vị trí, hình dạng hay lỗi chính tả nên sửa thẳng trên OpenStreetMap để mọi người cùng hưởng. Còn cách thể hiện biển đảo theo quy định của Việt Nam thì sửa ở đây, vì OSM có quy ước vẽ riêng cho cả thế giới và thường hoàn tác những thay đổi kiểu này.
 
 ## Phát hành (dành cho người quản lý)
 

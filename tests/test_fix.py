@@ -105,6 +105,26 @@ def test_every_place_in_its_zone():
         assert zone_of(f["lon"], f["lat"]) == f["zone"], f["vi"]
 
 
+def test_official_gazetteer_complete():
+    # Thông tư 33/2024/TT-BTNMT: mục B có 50 địa danh, mục C có 133
+    refs = [f["tt33"] for f in R.places.features if "tt33" in f]
+    assert sorted(refs) == sorted([f"B{i}" for i in range(1, 51)] + [f"C{i}" for i in range(1, 134)])
+    names = [(f["zone"], f["vi"]) for f in R.places.features]
+    assert len(names) == len(set(names))
+
+
+def test_official_position_decides_shared_name():
+    # Tetley Reef trong OSM mang name:vi 'Đá Ninh Hòa', nhưng nằm đúng toạ độ của Đá Vị Khê
+    t = R.fix_zone_tags({"natural": "reef", "name": "Tetley Reef", "name:vi": "đá Ninh Hoà"}, "truong_sa", 114.5095, 9.8695)
+    assert t["name"] == "Đá Vị Khê"
+
+
+def test_southern_shelf_is_not_truong_sa(fixed):
+    labels = {t["name"]: t for t, _ in fixed[0].values() if t.get("source") == "osmvn"}
+    assert labels["Đá Tây Nam"]["is_in"].startswith("Đặc khu Trường Sa")
+    assert "is_in" not in labels["Bãi Tư Chính"]
+
+
 def test_provinces():
     p = Provinces()
     assert len(p.items) == 34 and len(p.old) == 29

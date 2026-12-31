@@ -14,7 +14,9 @@ Bản đồ OpenStreetMap Việt Nam để tự host, với biển đảo và t�
 
 Dữ liệu OSM gốc hiện Hoàng Sa và Trường Sa với tên tiếng Trung và ranh giới "Tam Sa". Ai tự host bản đồ cho người dùng Việt Nam cũng phải dò và sửa tay những chỗ này, rồi làm lại mỗi lần cập nhật.
 
-Gói `osmvn` trong repo này làm việc đó tự động. Lib sửa thẳng file `.osm.pbf`, nên planetiler, tilemaker, osm2pgsql và các công cụ khác đọc PBF đều dùng được kết quả.
+Gói `osmvn` trong repo này làm việc đó tự động, theo lập trường chính thức của Việt Nam: Hoàng Sa và Trường Sa là của Việt Nam. Tên đảo lấy từ danh mục địa danh do Bộ Tài nguyên và Môi trường ban hành ([Thông tư 33/2024/TT-BTNMT](https://mae.gov.vn/van-ban-phap-luat-514.htm)).
+
+Lib sửa thẳng file `.osm.pbf`, nên planetiler, tilemaker, osm2pgsql và các công cụ khác đọc PBF đều dùng được kết quả.
 
 | Hoàng Sa | Trường Sa |
 |---|---|
@@ -24,11 +26,29 @@ Gói `osmvn` trong repo này làm việc đó tự động. Lib sửa thẳng fi
 
 ## Cài đặt
 
-Cần Python 3.10 trở lên.
+Cần Python 3.10 trở lên. Máy chủ cho riêng việc tải và sửa dữ liệu cả nước:
+
+| | Tối thiểu | Đo được trên file 414 MB |
+|---|---|---|
+| CPU | 1 nhân | 1 nhân 2,3 GHz, khoảng 5 phút |
+| RAM | 1 GB | Dùng khoảng 240 MB |
+| Ổ đĩa trống | 2 GB | File gốc và file kết quả, mỗi file 414 MB |
+
+Bước tạo tile và phục vụ bản đồ cần máy mạnh hơn, tuỳ công cụ bạn chọn. Xem thêm [yêu cầu chi tiết](docs/huong-dan.md#yêu-cầu-máy-chủ).
 
 ```bash
 pip install git+https://github.com/linh-zcoder/vietnam-osm-toolkit
 ```
+
+## Nguồn dữ liệu OSM
+
+| Nguồn | Nội dung | Cập nhật |
+|---|---|---|
+| [Geofabrik Việt Nam](https://download.geofabrik.de/asia/vietnam.html) | File Việt Nam, khoảng 320 MB. `osmvn build` tải file này | Hằng ngày |
+| [Planet OSM](https://planet.openstreetmap.org/) | File toàn cầu, khoảng 97 GB | Hằng tuần |
+| [OSM trên AWS](https://registry.opendata.aws/osm/) | Bản sao chính thức của Planet OSM, không cần tài khoản | Hằng tuần |
+
+Cách cắt vùng Việt Nam từ file toàn cầu có trong [hướng dẫn](docs/huong-dan.md#cắt-việt-nam-từ-file-toàn-cầu).
 
 ## Dùng nhanh
 
@@ -57,10 +77,10 @@ print(report.provinces_missing)   # [] khi đủ 34 tỉnh thành
 
 | Phần | Cách xử lý |
 |---|---|
-| **Đảo, đá, bãi** | Đổi về tên Việt Nam theo [bảng 117 thực thể](docs/danh-sach-dao.md). Thực thể chưa có trong OSM thì thêm nhãn |
+| **Đảo, đá, bãi** | Đổi về tên Việt Nam theo [bảng 197 thực thể](docs/danh-sach-dao.md), trong đó 183 thực thể theo danh mục nhà nước. Thực thể chưa có trong OSM thì thêm nhãn |
 | **Tên Trung Quốc** | Bỏ chữ Hán, tên phiên âm (Yongxing, Sansha) và tên Việt dịch từ tên Trung Quốc (Tam Sa, Vĩnh Hưng) ở ngoài khơi |
 | **Đường lưỡi bò** | Xoá đường, nhãn và relation mang tên này |
-| **Ranh giới** | Xoá các đơn vị hành chính nước khác lập ra và mọi vòng ranh giới trong hai quần đảo. Đường bờ biển được giữ |
+| **Ranh giới** | Xoá các đơn vị hành chính lập trái phép như "Tam Sa" và mọi vòng ranh giới trong hai quần đảo. Đường bờ biển được giữ |
 | **Tên biển** | "South China Sea" thành "Biển Đông" |
 | **Tỉnh thành** | Chuẩn hoá theo 34 đơn vị cấp tỉnh, gồm cả Đồng Nai, Quảng Ninh, Bắc Ninh lên thành phố năm 2026. Bỏ ranh giới tỉnh cũ còn sót |
 
@@ -78,10 +98,11 @@ Thời gian chạy khoảng 4 phút trên máy 4 nhân.
 
 ## Giới hạn cần biết
 
-- **Nguồn tên.** Bảng tên chưa được đối chiếu với danh mục địa danh chính thức của Nhà nước. Lib không thay cho việc thẩm định bản đồ trước khi xuất bản.
+- **Không thay cho thẩm định.** Lib giúp dữ liệu đúng hơn, nhưng bản đồ xuất bản vẫn phải theo quy định của pháp luật Việt Nam về đo đạc và bản đồ.
+- **Tên ngoài danh mục.** 14 thực thể trong bảng, như Bãi Cỏ Mây và Bãi Tư Chính, không có trong hai mục Hoàng Sa và Trường Sa của danh mục. Tên của chúng lấy từ nguồn khác và được đánh dấu riêng.
 - **Đường lưỡi bò.** Dữ liệu dùng để đo không có đường nào mang tên này, nên luật xoá mới được kiểm thử trên dữ liệu mẫu. Đường không có tên sẽ không bị phát hiện.
 - **Ranh giới Đặc khu Trường Sa.** File đã sửa không còn ranh giới này. [Lý do](docs/quy-tac-du-lieu.md#vì-sao-bỏ-cả-vòng-ranh-giới-của-việt-nam).
-- **Tên tiếng Anh.** Vài bãi, đá chưa có tên Việt trong bảng vẫn hiện tên quốc tế, ví dụ Baker Reef.
+- **Tên nước ngoài còn lại.** Vài bãi, đá không có trong bảng vẫn hiện tên theo OSM, ví dụ Brown Reef hay Kota Reef.
 - **Lớp ngoài OSM.** Công cụ tạo tile có thể vẽ thêm dữ liệu Natural Earth ở zoom thấp, và lib không sửa được lớp đó. [Cách kiểm tra](docs/huong-dan.md#kiểm-tra-lớp-natural-earth).
 
 ## Tài liệu
@@ -94,10 +115,8 @@ Thời gian chạy khoảng 4 phút trên máy 4 nhân.
 
 ## Đóng góp
 
-Phần cần giúp nhất là tên Việt có nguồn chính thức cho các bãi, đá. Thấy tên sai hay còn thiếu, hãy [mở issue](https://github.com/linh-zcoder/vietnam-osm-toolkit/issues/new/choose) kèm nguồn.
+Phần cần giúp nhất là tên Việt có nguồn cho các bãi, đá chưa có trong bảng. Thấy tên sai hay còn thiếu, hãy [mở issue](https://github.com/linh-zcoder/vietnam-osm-toolkit/issues/new/choose) kèm nguồn.
 
 ## Giấy phép
-
-Lib thể hiện bản đồ theo lập trường chính thức của Việt Nam: Hoàng Sa và Trường Sa là của Việt Nam.
 
 Code theo giấy phép [MIT](LICENSE). Dữ liệu bản đồ theo [ODbL](DATA_LICENSE.md): bản đồ dùng file này phải ghi "© những người đóng góp OpenStreetMap".

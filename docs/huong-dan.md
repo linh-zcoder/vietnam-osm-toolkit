@@ -1,5 +1,37 @@
 # Hướng dẫn sử dụng
 
+## Yêu cầu máy chủ
+
+Mức dưới đây chỉ tính việc tải và sửa dữ liệu, chưa tính tạo tile hay phục vụ bản đồ.
+
+| | Tối thiểu | Ghi chú |
+|---|---|---|
+| Hệ điều hành | Linux, macOS hoặc Windows 64-bit | Đã chạy thử trên Ubuntu |
+| Python | 3.10 | CI chạy trên 3.10 và 3.13 |
+| CPU | 1 nhân | Lib gần như chỉ dùng một nhân, thêm nhân không nhanh hơn nhiều |
+| RAM | 1 GB | `fix` dùng cao nhất khoảng 240 MB, `check` khoảng 210 MB |
+| Ổ đĩa trống | 2 GB | Đủ cho file gốc, file kết quả và file tạm khi cập nhật |
+
+Số đo lấy từ file cả nước 414 MB ngày 21/12/2026 trên CPU Xeon 2,3 GHz. Khi chỉ cho dùng một nhân, `fix` mất khoảng 5 phút. `check` cũng mất khoảng 5 phút.
+
+## Nguồn dữ liệu OSM
+
+- [Geofabrik Việt Nam](https://download.geofabrik.de/asia/vietnam.html): nguồn mặc định của `osmvn build`. File tải trực tiếp: <https://download.geofabrik.de/asia/vietnam-latest.osm.pbf>.
+- [Planet OSM](https://planet.openstreetmap.org/): file toàn cầu của OpenStreetMap, có bản mới hằng tuần.
+- [OSM trên AWS](https://registry.opendata.aws/osm/): bản sao chính thức của Planet OSM trên S3, không cần tài khoản.
+
+### Cắt Việt Nam từ file toàn cầu
+
+Dùng cách này khi file Geofabrik thiếu hình đảo. Cần khoảng 100 GB ổ đĩa trống và công cụ [osmium-tool](https://osmcode.org/osmium-tool/).
+
+```bash
+curl -LO https://planet.openstreetmap.org/pbf/planet-latest.osm.pbf
+osmium extract --bbox 102,6.5,118,23.5 planet-latest.osm.pbf -o vietnam-goc.osm.pbf
+osmvn fix vietnam-goc.osm.pbf -o vietnam.osm.pbf
+```
+
+Khung này lấy luôn một phần các nước láng giềng. Muốn gọn hơn, thay `--bbox` bằng `--polygon` với file ranh giới của bạn, nhưng nhớ chừa đủ hai quần đảo.
+
 ## Các lệnh
 
 ### `osmvn build`
@@ -96,4 +128,4 @@ Không áp file diff của OSM lên file đã sửa. Nhãn thêm vào có thể 
 
 **`MD5 không khớp`.** Geofabrik đang thay file đúng lúc tải. Chạy lại sau vài phút.
 
-**File Geofabrik có đủ hai quần đảo không?** Chưa được xác nhận. Phần đảo thiếu sẽ có nhãn do lib thêm vào, nhưng không có đường bờ. Muốn đủ hình, hãy cắt từ file OSM toàn cầu bằng `osmium extract` với vùng phủ tới kinh độ 118.
+**File Geofabrik có đủ hai quần đảo không?** Chưa được xác nhận. Phần đảo thiếu sẽ có nhãn do lib thêm vào, nhưng không có đường bờ. Muốn đủ hình, hãy [cắt từ file toàn cầu](#cắt-việt-nam-từ-file-toàn-cầu).

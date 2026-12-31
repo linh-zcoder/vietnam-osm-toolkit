@@ -7,8 +7,8 @@ Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](h
 ### Thêm mới
 
 - Lệnh `build`, `fix`, `check` và API Python tương ứng.
-- Bảng 117 đảo, đá, bãi ở Hoàng Sa, Trường Sa và thềm lục địa phía nam.
+- Bảng 197 thực thể ở Hoàng Sa, Trường Sa và thềm lục địa phía nam, trong đó 183 thực thể theo danh mục kèm Thông tư 33/2024/TT-BTNMT.
 - Dọn tên Trung Quốc ngoài khơi, gồm chữ Hán, phiên âm và tên Việt dịch lại.
-- Xoá đường lưỡi bò, đơn vị hành chính của nước khác và vòng ranh giới trong hai quần đảo.
+- Xoá đường lưỡi bò, đơn vị hành chính lập trái phép và vòng ranh giới trong hai quần đảo.
 - Chuẩn hoá 34 tỉnh thành, gồm ba thành phố thành lập năm 2026.
 - Báo cáo thay đổi dạng CSV.

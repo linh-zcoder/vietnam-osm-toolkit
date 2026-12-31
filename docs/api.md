@@ -37,6 +37,8 @@ Places().match({"name": "Woody Island"})["vi"]                  # 'Đảo Phú L
 Provinces().classify({"name": "Tỉnh Bình Dương"})[0]["name"]    # 'Hồ Chí Minh'
 ```
 
+Thực thể có trong danh mục nhà nước mang khoá `tt33` là số thứ tự trong Thông tư 33/2024/TT-BTNMT, ví dụ `"B31"`.
+
 `match(tags, zone=None, lon=None, lat=None, max_km=40)` trả về thực thể hoặc `None`. Nên truyền toạ độ, vì có những tên trùng nhau giữa hai quần đảo, ví dụ "Đá Bắc".
 
 `classify(tags)` trả về `(tỉnh_hiện_tại, "current" | "old")`, hoặc `(None, None)`.
