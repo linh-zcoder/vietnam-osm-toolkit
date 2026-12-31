@@ -1,0 +1,44 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:8080 {
+	encode
+	header Access-Control-Allow-Origin *
+
+	handle /health {
+		respond 200
+	}
+
+	# Địa chỉ trong hai file này lấy theo tên miền mà trình duyệt đang gọi.
+	@config path /config.json /tiles/style/vietnam
+	handle @config {
+		root /w/web
+		rewrite /tiles/style/vietnam /style.json
+		header Cache-Control no-cache
+		templates {
+			mime application/json
+		}
+		file_server
+	}
+
+	handle_path /tiles/* {
+		reverse_proxy 127.0.0.1:3000
+	}
+	handle_path /search/* {
+		reverse_proxy 127.0.0.1:8789 {
+			header_down -Access-Control-Allow-Origin
+		}
+	}
+	handle_path /route/* {
+		reverse_proxy 127.0.0.1:5000 {
+			header_down -Access-Control-Allow-Origin
+		}
+	}
+	handle {
+		root /w/web
+		file_server
+	}
+}
