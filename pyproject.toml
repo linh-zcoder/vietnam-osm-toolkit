@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "osmvn"
-version = "0.1.0"
+version = "1.0.0"
 description = "Tải bản đồ OpenStreetMap Việt Nam và tự sửa biển đảo, tỉnh thành theo quy định của Việt Nam"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,7 +13,7 @@ dependencies = ["osmium>=4.0"]
 keywords = ["openstreetmap", "vietnam", "hoang-sa", "truong-sa", "bien-dong", "pbf"]
 
 classifiers = [
-  "Development Status :: 4 - Beta",
+  "Development Status :: 5 - Production/Stable",
   "Natural Language :: Vietnamese",
   "Programming Language :: Python :: 3",
   "Topic :: Scientific/Engineering :: GIS",

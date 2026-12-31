@@ -54,4 +54,4 @@ Rules().fix_zone_tags({"place": "island", "name": "永兴岛"}, "hoang_sa", 112.
 # {'place': 'island', 'name': 'Đảo Phú Lâm', 'name:vi': 'Đảo Phú Lâm', 'name:en': 'Woody Island'}
 ```
 
-Trước bản 1.0, `Rules` có thể thay đổi giữa các bản phụ.
+`Rules` có thể thay đổi giữa các bản phụ.

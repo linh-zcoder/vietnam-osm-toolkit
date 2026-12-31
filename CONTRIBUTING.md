@@ -34,7 +34,7 @@ Lỗi thực tế như vị trí, hình dạng hay lỗi chính tả nên sửa 
 
 ## Phát hành (dành cho người quản lý)
 
-1. Đổi phiên bản trong `pyproject.toml` và `src/osmvn/__init__.py`, cập nhật `CHANGELOG.md`.
-2. Tạo tag `vX.Y.Z` rồi đẩy lên. Workflow `release.yml` sẽ build và đăng lên PyPI.
+1. Đổi phiên bản trong `pyproject.toml` và `src/osmvn/__init__.py`, thêm mục cùng số phiên bản vào `CHANGELOG.md`.
+2. Tạo tag `vX.Y.Z` rồi đẩy lên. Workflow `release.yml` tạo bản phát hành trên GitHub, lấy ghi chú từ `CHANGELOG.md`, rồi đăng lên PyPI.
 
-Lần đầu cần khai báo [trusted publisher](https://docs.pypi.org/trusted-publishers/) trên PyPI: project `osmvn`, owner `linh-zcoder`, repo `vietnam-osm-toolkit`, workflow `release.yml`, environment `pypi`.
+Muốn đăng lên PyPI, cần khai báo [trusted publisher](https://pypi.org/manage/account/publishing/) một lần: project `osmvn`, owner `linh-zcoder`, repo `vietnam-osm-toolkit`, workflow `release.yml`, environment `pypi`. Chưa khai báo thì bản phát hành trên GitHub vẫn được tạo, chỉ bước PyPI báo lỗi. Khai báo xong thì chạy lại bước đó.
