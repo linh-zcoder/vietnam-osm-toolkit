@@ -1,0 +1,2 @@
+{{$url := printf "%s://%s" (.Req.Header.Get "X-Forwarded-Proto" | default "http") .Req.Host}}{ "url": "{{$url}}"
+{{- range splitList " " (env "SERVICES")}}, "{{.}}": "{{$url}}/{{.}}"{{end}} }

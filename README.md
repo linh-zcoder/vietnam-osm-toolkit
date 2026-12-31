@@ -37,10 +37,10 @@ Mức dưới đây tính cho dữ liệu cả nước.
 
 | | Chỉ sửa dữ liệu | Dựng cả bản đồ |
 |---|---|---|
-| Phần mềm | Python 3.10 trở lên | Python 3.10 trở lên, [Docker](https://docs.docker.com/get-docker/) có Docker Compose |
-| CPU | 1 nhân | x86-64 có AVX2, nên có 4 nhân. Chưa hỗ trợ ARM, gồm cả Mac chip M |
-| RAM | 1 GB | 8 GB, nên có 16 GB |
-| Ổ đĩa trống | 2 GB | 20 GB, nên dùng SSD |
+| Phần mềm | Python 3.10 trở lên | [Docker](https://docs.docker.com/get-docker/) có Docker Compose. Thêm Python 3.10 trở lên nếu dùng lệnh `osmvn` |
+| CPU | 1 nhân | x86-64 có AVX2, nên có 4 nhân. Phần chỉ đường chưa chạy trên ARM, gồm cả Mac chip M |
+| RAM | 1 GB | 8 GB, nên có 16 GB. Bỏ chỉ đường thì 6 GB để dựng, dưới 100 MB để chạy |
+| Ổ đĩa trống | 2 GB | 10 GB cho `osmvn map up`, 20 GB cho `docker build` |
 | Thời gian, gồm cả tải | 5 đến 8 phút | Khoảng 11 phút trên máy 4 nhân, 16 GB RAM, mạng nhanh |
 
 Số đo chi tiết: [sửa dữ liệu](docs/huong-dan.md#yêu-cầu-máy-chủ), [dựng bản đồ](docs/tu-host.md#yêu-cầu-máy).
@@ -109,22 +109,29 @@ Bước tiếp theo là [tạo tile từ file đã sửa](docs/huong-dan.md#tạ
 | ![Bản đồ Việt Nam với nhãn hai quần đảo](docs/images/ban-do-ca-nuoc.png) | ![Chỉ đường ở Thành phố Hồ Chí Minh](docs/images/chi-duong.png) |
 
 ```bash
-osmvn map up
+osmvn map up                 # đủ bản đồ, tìm kiếm, chỉ đường
+osmvn map up tiles search    # hoặc chỉ những service bạn cần
 ```
 
-Lệnh này tải dữ liệu, sửa, tạo tile, chỉ mục tìm kiếm và đồ thị đường, rồi chạy bốn service bằng Docker. Xong thì mở <http://localhost:8080>. Bị ngắt giữa chừng thì chạy lại lệnh cũ, phần đã xong sẽ được bỏ qua. Mạng đứt khi tải từ Geofabrik thì lệnh tự thử lại và tải tiếp.
+Lệnh này tải dữ liệu, sửa, dựng rồi chạy bằng Docker. Xong thì mở <http://localhost:8080>. Bị ngắt giữa chừng thì chạy lại lệnh cũ.
 
-| Service | Việc | Công cụ | Cổng |
-|---|---|---|---|
-| `web` | Trang bản đồ mẫu | static-web-server, MapLibre | 8080 |
-| `tiles` | Tile, font và style | Martin | 3000 |
-| `search` | Tìm địa điểm, đổi toạ độ thành địa chỉ | Tachyon | 8789 |
-| `route` | Chỉ đường, vùng đi tới được | Itinera | 5000 |
+| Service | Việc | Công cụ |
+|---|---|---|
+| `tiles` | Tile, font và style | Martin |
+| `search` | Tìm địa điểm, đổi toạ độ thành địa chỉ | Tachyon |
+| `route` | Chỉ đường, vùng đi tới được | Itinera |
 
 ```bash
 osmvn map status    # xem service nào đang chạy
 osmvn map update    # tải dữ liệu mới và dựng lại
 osmvn map down      # dừng, giữ nguyên dữ liệu
+```
+
+Không muốn cài Python thì dùng Dockerfile, chỉ cần Docker:
+
+```bash
+docker build -t ban-do https://github.com/linh-zcoder/vietnam-osm-toolkit.git
+docker run -d --name ban-do --restart unless-stopped -p 127.0.0.1:8080:8080 ban-do
 ```
 
 Mặc định chỉ máy bạn mở được bản đồ. Cách đưa lên tên miền, gọi API từ ứng dụng và xử lý lỗi nằm trong [hướng dẫn dựng bản đồ](docs/tu-host.md).

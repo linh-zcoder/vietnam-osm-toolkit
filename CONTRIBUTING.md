@@ -2,6 +2,8 @@
 
 Cảm ơn bạn đã muốn giúp. Issue và pull request viết tiếng Việt hoặc tiếng Anh đều được.
 
+Dự án thể hiện bản đồ theo lập trường chính thức của Việt Nam. Phạm vi này không thay đổi qua issue.
+
 ## Sửa hoặc bổ sung tên đảo
 
 1. Sửa bảng trong `tools/build_data.py`. Mỗi dòng gồm: số thứ tự trong danh mục (hoặc `x`), tên Việt, tên quốc tế, phiên âm, chữ Hán, vĩ độ, kinh độ, loại, tên khác.

@@ -25,10 +25,10 @@ For the whole country:
 
 | | Correct data only | Full map |
 |---|---|---|
-| Software | Python 3.10+ | Python 3.10+, [Docker](https://docs.docker.com/get-docker/) with Docker Compose |
-| CPU | 1 core | x86-64 with AVX2, 4 cores recommended. ARM, including Apple silicon, is not supported yet |
-| RAM | 1 GB | 8 GB, 16 GB recommended |
-| Free disk | 2 GB | 20 GB, SSD recommended |
+| Software | Python 3.10+ | [Docker](https://docs.docker.com/get-docker/) with Docker Compose. Python 3.10+ if you use the `osmvn` command |
+| CPU | 1 core | x86-64 with AVX2, 4 cores recommended. Routing does not run on ARM yet, including Apple silicon |
+| RAM | 1 GB | 8 GB, 16 GB recommended. Without routing: 6 GB to build, under 100 MB to run |
+| Free disk | 2 GB | 10 GB for `osmvn map up`, 20 GB for `docker build` |
 | Time, including download | 5 to 8 minutes | About 11 minutes on 4 cores, 16 GB RAM and a fast connection |
 
 ## Install
@@ -64,13 +64,23 @@ print(report.counts, report.provinces_missing)
 | ![Map of Vietnam with both archipelagos labelled](docs/images/ban-do-ca-nuoc.png) | ![Routing in Ho Chi Minh City](docs/images/chi-duong.png) |
 
 ```bash
-osmvn map up        # build everything, then open http://localhost:8080
+osmvn map up                 # build everything, then open http://localhost:8080
+osmvn map up tiles search    # or only the services you need
 osmvn map status
 osmvn map update    # fetch new data and rebuild
 osmvn map down
 ```
 
-This runs four Docker services: tiles (Martin), search (Tachyon), routing (Itinera) and a sample web page. By default only your own machine can open the map. See the [hosting guide](docs/tu-host.md) (in Vietnamese) for domains, APIs and troubleshooting.
+Services: `tiles` (Martin), `search` (Tachyon) and `route` (Itinera), all behind port 8080. By default only your own machine can open the map.
+
+Without Python, use the Dockerfile:
+
+```bash
+docker build -t ban-do https://github.com/linh-zcoder/vietnam-osm-toolkit.git
+docker run -d --name ban-do --restart unless-stopped -p 127.0.0.1:8080:8080 ban-do
+```
+
+See the [hosting guide](docs/tu-host.md) (in Vietnamese) for domains, APIs and troubleshooting.
 
 Command output and the other documents are in Vietnamese.
 
