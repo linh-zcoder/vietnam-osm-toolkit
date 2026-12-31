@@ -1,0 +1,13 @@
+Bản đồ Việt Nam dựng bằng osmvn: https://github.com/linh-zcoder/vietnam-osm-toolkit
+
+Dữ liệu
+  © những người đóng góp OpenStreetMap, giấy phép ODbL 1.0: https://www.openstreetmap.org/copyright
+  Cấu trúc tile © OpenMapTiles: https://openmaptiles.org/
+  Font Noto Sans, giấy phép OFL 1.1: https://github.com/notofonts/notofonts.github.io
+
+Phần mềm, dùng nguyên bản phát hành chính thức
+  Martin 2.1.0, MIT hoặc Apache-2.0: https://github.com/maplibre/martin
+  Tachyon 0.2.21, MIT hoặc Apache-2.0: https://github.com/marselnenaj/tachyon
+  Itinera 0.6.0, AGPL-3.0, mã nguồn: https://github.com/GeoLang/itinera/tree/v0.6.0
+  Caddy 2.10, Apache-2.0: https://github.com/caddyserver/caddy
+  MapLibre GL JS, BSD-3-Clause: https://github.com/maplibre/maplibre-gl-js

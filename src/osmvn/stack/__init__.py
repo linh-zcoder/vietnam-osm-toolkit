@@ -21,6 +21,7 @@ IMAGES = {
     "route": "ghcr.io/geolang/itinera:v0.6.0",
     "web": "joseluisq/static-web-server:2",
 }
+BINARIES = {"tiles": "martin", "search": "tachyon", "route": "itinera"}
 PORTS = {"web": 8080, "tiles": 3000, "search": 8789, "route": 5000}
 INNER = {"web": 80, "tiles": 3000, "search": 8789, "route": 3000}
 HEALTH = {"web": "/", "tiles": "/health", "search": "/health", "route": "/health"}
@@ -82,10 +83,12 @@ def _fetch(url, dst, sha256=None, log=print):
 
 
 class Stack:
-    def __init__(self, root="ban-do", *, public_url=None, bind="127.0.0.1", bbox=BBOX, memory="2GiB", log=print):
+    def __init__(self, root="ban-do", *, public_url=None, bind="127.0.0.1", bbox=BBOX, memory="2GiB", log=print,
+                 native=False):
         self.root = Path(root).resolve()
         self.public_url = public_url.rstrip("/") if public_url else None
         self.bind, self.bbox, self.memory, self.log = bind, bbox, memory, log
+        self.native = native  # chạy thẳng martin, tachyon, itinera thay vì qua Docker. Khi đó root phải là /w
         self.state_file = self.root / "state.json"
 
     def url(self, service):
@@ -103,14 +106,7 @@ class Stack:
         free = shutil.disk_usage(self.root).free / 1e9
         if free < MIN_FREE_GB and not (self.root / "tiles/vietnam.mbtiles").exists():
             raise StackError(f"Ổ đĩa còn {free:.0f} GB, cần khoảng {MIN_FREE_GB} GB.")
-        data = self.data(pbf, refresh)
-        key = self._sig(data)
-        self._step("tiles", [key, IMAGES["tiles"], self.bbox, SCHEMA_SHA], "tiles/vietnam.mbtiles",
-                   "Tạo tile bằng Martin", lambda out: self._tiles(data, out))
-        self._step("search", [key, IMAGES["search"]], "search/vn.idx",
-                   "Tạo chỉ mục tìm kiếm bằng Tachyon", lambda out: self._search(data, out))
-        self._step("route", [key, IMAGES["route"]], "route/graph.bin",
-                   "Tạo đồ thị đường bằng Itinera", lambda out: self._route(data, out))
+        self.build(self.data(pbf, refresh))
         self.assets()
         self.write_config()
         self.log("• Chạy các service")
@@ -118,6 +114,18 @@ class Stack:
         self.wait()
         # Itinera chuẩn bị chỉ mục ở lần hỏi đầu, mất khoảng 10 giây. Hỏi trước để người dùng khỏi chờ.
         _alive(f"http://localhost:{PORTS['route']}/route?from=21.0285,105.8542&to=21.0245,105.8412", timeout=60)
+
+    def build(self, data, steps=("tiles", "search", "route")):
+        key = self._sig(data)
+        if "tiles" in steps:
+            self._step("tiles", [key, IMAGES["tiles"], self.bbox, SCHEMA_SHA], "tiles/vietnam.mbtiles",
+                       "Tạo tile bằng Martin", lambda out: self._tiles(data, out))
+        if "search" in steps:
+            self._step("search", [key, IMAGES["search"]], "search/vn.idx",
+                       "Tạo chỉ mục tìm kiếm bằng Tachyon", lambda out: self._search(data, out))
+        if "route" in steps:
+            self._step("route", [key, IMAGES["route"]], "route/graph.bin",
+                       "Tạo đồ thị đường bằng Itinera", lambda out: self._route(data, out))
 
     def data(self, pbf, refresh):
         out = self.root / "data/vietnam.osm.pbf"
@@ -235,6 +243,8 @@ class Stack:
         _run(["docker", "compose", "-f", str(self.root / "compose.yaml"), *args])
 
     def docker(self, service, *args, entrypoint=None):
+        if self.native:
+            return _run([BINARIES[service], *args])
         cmd = ["docker", "run", "--rm", "-v", f"{self.root}:/w"]
         if hasattr(os, "getuid"):  # để file tạo ra thuộc về người chạy lệnh, không phải root
             cmd += ["--user", f"{os.getuid()}:{os.getgid()}"]

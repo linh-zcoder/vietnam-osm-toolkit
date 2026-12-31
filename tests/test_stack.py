@@ -167,3 +167,16 @@ def test_search_data(tmp_path):
     names = [n for n, _ in named]
     assert names.count("Đảo Song Tử Tây") == 1
     assert {"Hoàng Sa", "Trường Sa", "Đảo Phú Lâm"} <= set(names)
+
+
+def test_dockerfile_uses_same_versions():
+    from pathlib import Path
+    text = (Path(__file__).parents[1] / "Dockerfile").read_text(encoding="utf-8")
+    for service in ("tiles", "search", "route"):
+        assert f"FROM {S.IMAGES[service]} AS" in text
+
+
+def test_native_runs_binaries(env):
+    root, docker, pbf = env
+    S.Stack(root, native=True).build(pbf, ["tiles"])
+    assert docker.calls[0][:2] == ["martin", "cp"]
