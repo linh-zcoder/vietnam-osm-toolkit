@@ -198,3 +198,11 @@ def test_native_runs_binaries(env):
     stack = S.Stack(root, native=True)
     stack.build(stack.data(pbf, False), ["tiles"])
     assert docker.calls[0][:2] == ["martin", "cp"]
+
+
+def test_download_into_an_empty_root(tmp_path, monkeypatch):
+    # Dockerfile gọi thẳng bước này khi /w chưa có.
+    monkeypatch.setattr(S, "download", lambda raw: raw.write_bytes(b"goc"))
+    monkeypatch.setattr(S, "fix", lambda src, dst, overwrite: dst.write_bytes(b"da sua"))
+    out = S.Stack(tmp_path / "chua-co", native=True).data(None, refresh=False)
+    assert out.read_bytes() == b"da sua"
