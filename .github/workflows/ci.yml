@@ -26,3 +26,30 @@ jobs:
       - if: runner.os == 'Linux'
         name: Dữ liệu sinh ra khớp với bảng gốc
         run: python tools/build_data.py && git diff --exit-code
+
+  # Dựng và chạy thật trên mẩu bản đồ quanh Hồ Hoàn Kiếm. Bỏ tiles vì phải tải 900 MB vùng biển.
+  map:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install .
+      - run: osmvn map up search route --pbf tests/data/hoan-kiem.osm.pbf
+      - run: bash tests/map.sh http://localhost:8080
+      - run: osmvn map status && osmvn map down
+      - name: Dockerfile
+        run: |
+          cp tests/data/hoan-kiem.osm.pbf vietnam-osmvn.osm.pbf
+          docker build -q --build-arg SERVICES="search route" -t ban-do .
+          docker run -d --name ban-do -p 8081:8080 ban-do
+          bash tests/map.sh http://localhost:8081
+          docker exec ban-do sh -c "$(docker inspect ban-do --format '{{index .Config.Healthcheck.Test 1}}')"
+      - if: failure()
+        run: docker ps -a; docker logs ban-do; docker compose -f ban-do/compose.yaml logs

@@ -38,12 +38,12 @@ Mức dưới đây tính cho dữ liệu cả nước.
 | | Chỉ sửa dữ liệu | Dựng cả bản đồ |
 |---|---|---|
 | Phần mềm | Python 3.10 trở lên | [Docker](https://docs.docker.com/get-docker/) có Docker Compose. Thêm Python 3.10 trở lên nếu dùng lệnh `osmvn` |
-| CPU | 1 nhân | 2 nhân 64-bit, nên có 4. Máy x86 cần có AVX2 |
-| RAM | 1 GB | 6 GB để dựng, nên có 8 GB. Chạy chỉ cần 1 GB |
-| Ổ đĩa trống | 2 GB | 12 GB cho `osmvn map up`, 20 GB cho `docker build` |
-| Thời gian, gồm cả tải | 5 đến 8 phút | Khoảng 12 phút trên máy 4 nhân, 16 GB RAM, mạng nhanh |
+| CPU | 1 nhân | 2 nhân 64-bit, x86 hoặc ARM. Máy x86 cần có AVX2 |
+| RAM | 1 GB | 4 GB để dựng, 1 GB để chạy |
+| Ổ đĩa trống | 2 GB | 10 GB cho `osmvn map up`, 20 GB cho `docker build` |
+| Thời gian, gồm cả tải | 5 đến 8 phút | Khoảng 12 phút với máy 4 nhân, 20 đến 30 phút với 2 nhân |
 
-Số đo chi tiết: [sửa dữ liệu](docs/huong-dan.md#yêu-cầu-máy-chủ), [dựng bản đồ](docs/tu-host.md#yêu-cầu-máy).
+Máy chủ dưới 4 GB RAM vẫn chạy được bản đồ nếu [dựng ở máy khác rồi chép sang](docs/tu-host.md#dựng-ở-máy-khác-rồi-chép-sang). Số đo chi tiết: [sửa dữ liệu](docs/huong-dan.md#yêu-cầu-máy-chủ), [dựng bản đồ](docs/tu-host.md#yêu-cầu-máy).
 
 ## Cài đặt
 
@@ -64,7 +64,7 @@ Cần có `git` trên máy. Nếu Ubuntu báo thiếu `venv`, chạy `sudo apt i
 # Tải bản mới nhất từ Geofabrik rồi sửa
 osmvn build -o vietnam.osm.pbf
 
-# Kiểm tra lại. In "Đạt" khi không còn lỗi, còn lỗi thì thoát mã 1
+# Kiểm tra lại. In "Đạt" khi không còn lỗi, còn lỗi thì thoát mã 1, không đọc được file thì mã 2
 osmvn check vietnam.osm.pbf
 ```
 
@@ -177,7 +177,7 @@ File Geofabrik **không có dữ liệu Hoàng Sa và thiếu phần lớn Trư�
 - **Đường lưỡi bò.** Lib nhận diện theo tên. Đường không có tên và không thuộc relation có tên sẽ không bị phát hiện.
 - **Ranh giới Đặc khu Trường Sa.** File đã sửa không còn ranh giới này. [Lý do](docs/quy-tac-du-lieu.md#vì-sao-bỏ-cả-vòng-ranh-giới-của-việt-nam).
 - **Lớp ngoài OSM.** Nếu bạn tự tạo tile, công cụ có thể vẽ thêm dữ liệu Natural Earth ở zoom thấp, và lib không sửa được lớp đó. [Cách kiểm tra](docs/huong-dan.md#kiểm-tra-lớp-natural-earth).
-- **Bản đồ tự host.** Mới chạy thử trên Linux x86-64, chưa thử trên macOS, Windows và ARM. [Các giới hạn khác](docs/tu-host.md#giới-hạn).
+- **Bản đồ tự host.** Đã chạy trọn bộ trên Linux (x86-64, ARM64) và macOS chip Apple. Chưa thử trên Windows. [Các giới hạn khác](docs/tu-host.md#giới-hạn).
 
 ## Tài liệu
 

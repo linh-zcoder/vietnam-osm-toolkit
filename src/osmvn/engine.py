@@ -212,7 +212,8 @@ def fix(src, dst, *, zh="sea", add_labels=True, overwrite=False):
     plan = Plan(scan, rules, report)
 
     present = set()
-    tmp = f"{os.path.splitext(dst)[0]}.part.osm.pbf" if dst.endswith(".pbf") else dst
+    folder, name = os.path.split(dst)
+    tmp = os.path.join(folder, "part-" + name)  # giữ đuôi file để osmium biết định dạng
     writer = osmium.SimpleWriter(tmp, overwrite=True)
     try:
         present = _present(src, scan, plan, rules) if add_labels else set()
@@ -234,12 +235,11 @@ def fix(src, dst, *, zh="sea", add_labels=True, overwrite=False):
             flush()
     except BaseException:
         writer.close()
-        if tmp != dst and os.path.exists(tmp):
+        if os.path.exists(tmp):
             os.remove(tmp)
         raise
     writer.close()
-    if tmp != dst:
-        os.replace(tmp, dst)
+    os.replace(tmp, dst)
     return report
 
 

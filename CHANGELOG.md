@@ -8,10 +8,13 @@ Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](h
 
 - Lệnh `osmvn map up`, `update`, `status`, `down` dựng bản đồ tự host bằng Martin, Tachyon và Valhalla, chạy sau một cổng, có chỉ đường xe máy. Ghi tên service sau `up` để chỉ chạy những cái cần. Xem [hướng dẫn](docs/tu-host.md).
 - `Dockerfile` dựng cả bản đồ thành một image, chạy bằng một lệnh `docker run`.
+- `osmvn map up` kiểm tra image, cổng và RAM trước khi dựng. Thiếu RAM hay ổ đĩa thì chỉ nhắc, không chặn.
 
 ### Thay đổi
 
-- Lệnh tải tự thử lại và tải tiếp khi mất kết nối.
+- Lệnh tải tự thử lại và tải tiếp khi mất kết nối, kể cả file vùng biển 900 MB. Thiếu chứng chỉ SSL thì báo ngay cách sửa.
+- Tiến trình hiện ngay khi ghi ra file, cron hay CI.
+- Dựng được cả nước trên máy 2 nhân, 4 GB RAM.
 - `build` và `fix` báo lỗi ngắn gọn thay cho traceback, và `build` dừng trước khi tải nếu file kết quả đã có.
 
 ## [0.1.0] - 2026-12-31

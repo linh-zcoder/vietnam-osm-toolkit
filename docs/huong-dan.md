@@ -6,7 +6,7 @@ Mức dưới đây chỉ tính việc tải và sửa dữ liệu, chưa tính 
 
 | | Tối thiểu | Ghi chú |
 |---|---|---|
-| Hệ điều hành | Linux, macOS hoặc Windows 64-bit | Đã chạy thử trên Ubuntu |
+| Hệ điều hành | Linux, macOS hoặc Windows 64-bit | Đã chạy thử trên cả ba |
 | Python | 3.10 | CI chạy trên 3.10 và 3.13 |
 | CPU | 1 nhân | Lib gần như chỉ dùng một nhân, thêm nhân không nhanh hơn nhiều |
 | RAM | 1 GB | `fix` dùng cao nhất khoảng 240 MB, `check` khoảng 210 MB |

@@ -29,10 +29,16 @@
 			header_down -Access-Control-Allow-Origin
 		}
 	}
-	handle_path /route/* {
+	# Valhalla còn nhiều hành động nặng hoặc chỉ để gỡ lỗi. Chỉ mở những cái ứng dụng cần.
+	@route path /route/route /route/isochrone /route/sources_to_targets /route/optimized_route /route/trace_route /route/locate /route/status
+	handle @route {
+		uri strip_prefix /route
 		reverse_proxy {$ROUTE:127.0.0.1:8002} {
 			header_down -Access-Control-Allow-Origin
 		}
+	}
+	handle /route/* {
+		respond 404
 	}
 	handle {
 		root /w/web
