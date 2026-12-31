@@ -12,6 +12,18 @@ from .rules import Rules, has_han, zone_of
 
 # Đơn vị hành chính Trung Quốc lập ra cho Biển Đông: xoá cả khi còn phần nằm ngoài vùng xử lý
 CN_UNITS = re.compile("三沙|西沙|中沙")
+
+
+def _sea_claim(tags):
+    """Đơn vị hoặc ranh giới Trung Quốc vẽ ra ở Biển Đông, nhận theo thẻ nên không cần biết toạ độ."""
+    if "boundary" not in tags:
+        return False
+    # 4603: mã đơn vị "Tam Sa". Cần mã vì Quảng Châu cũng có một quận tên 南沙
+    if CN_UNITS.search(tags.get("name", "")) or tags.get("division_code", "").startswith("4603"):
+        return True
+    return tags["boundary"] in ("disputed", "claim") and {"VN", "CN"} <= set(re.split(r"[;, ]+", tags.get("claimed_by", "")))
+
+
 ID_GAP = 1  # id node thêm mới = id lớn nhất trong file + 1...; giữ id nhỏ để không phình cache của planetiler/tilemaker
 
 
@@ -66,7 +78,7 @@ class _Scan(osmium.SimpleHandler):
         if tags.get("type") in ("boundary", "multipolygon", "collection", "site", "cluster", "group") or any(
                 k in tags for k in ("boundary", "place", "natural")) or any(
                 (t == "w" and ref in self.ways) or (t == "n" and ref in self.nodes) for t, ref, _ in members) or \
-                self.rules.is_nine_dash(tags):  # kể cả khi các đoạn nằm ngoài vùng, hoặc ngoài file
+                self.rules.is_nine_dash(tags) or _sea_claim(tags):  # kể cả khi thành phần nằm ngoài vùng, hoặc ngoài file
             self.rels[r.id] = (tags, members)
 
 
@@ -101,6 +113,10 @@ class Plan:
                 rep.add("bo_duong_luoi_bo", f"r{rid}", tags.get("name", ""))
                 # chỉ xoá way không dùng chung với relation nào khác ngoài các đường lưỡi bò
                 self.drop_ways.update(r for t, r in geo if t == "w" and way_rels[r] <= dash)
+                continue
+            if _sea_claim(tags) and not inside and not rules.is_physical(tags):
+                self.drop_rels.add(rid)
+                rep.add("bo_don_vi_hanh_chinh", f"r{rid}", tags.get("name", ""))
                 continue
             if not inside or rules.is_physical(tags) or not (
                     rules.is_claim_boundary(tags) or tags.get("boundary") in rules.AREA_BOUNDARIES):
@@ -286,6 +302,9 @@ def _emit(obj, writer, scan, plan, rules, report):
         if kind == "w":
             return None
         return add(obj.replace(tags={}))
+    if kind != "r" and rules.is_old_province_label(tags):
+        report.add("bo_tinh_cu", f"{kind}{oid}", tags["name"])
+        return add(obj.replace(tags={}))
     if kind == "w" and oid in plan.strip_ways:
         new = rules.strip_boundary(new)
     if z:
@@ -335,6 +354,8 @@ def check(path):
         ref = f"{kind}{obj.id}"
         if kind != "r" and rules.is_nine_dash(tags):
             issues.append(("duong_luoi_bo", ref, tags.get("name", "")))
+        if kind != "r" and rules.is_old_province_label(tags):
+            issues.append(("bo_tinh_cu", ref, tags["name"]))
         z = _zone(obj, kind, scan, plan)
         if z:
             labels.discard(tags.get("name:vi"))

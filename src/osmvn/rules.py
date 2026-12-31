@@ -301,6 +301,11 @@ class Rules:
             out = fixed
         return out
 
+    def is_old_province_label(self, tags):
+        """Nhãn cấp tỉnh (place=state) của tỉnh đã sáp nhập, hoặc của huyện bị gắn nhầm cấp."""
+        return tags.get("place") in ("state", "province") and "name" in tags and (
+            self.provinces.classify(tags)[1] == "old" or norm(tags["name"]).startswith("huyen "))
+
     def fix_province(self, tags):
         """(thẻ mới, trạng thái) cho relation admin_level=4."""
         p, state = self.provinces.classify(tags)

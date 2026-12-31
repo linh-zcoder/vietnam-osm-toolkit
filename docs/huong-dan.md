@@ -73,7 +73,7 @@ CSV có ba cột: loại, đối tượng OSM (`n` là node, `w` là way, `r` l�
 | `cat_don_vi_hanh_chinh` | Cắt phần nằm trong hai quần đảo khỏi một đơn vị lớn hơn |
 | `bo_net_ranh_gioi` | Xoá một nét ranh giới, hoặc bỏ thẻ ranh giới khỏi đường bờ biển |
 | `bo_duong_luoi_bo` | Xoá đối tượng mang tên đường lưỡi bò |
-| `bo_tinh_cu` | Xoá ranh giới tỉnh đã sáp nhập |
+| `bo_tinh_cu` | Xoá ranh giới hoặc nhãn của tỉnh đã sáp nhập |
 
 `check` dùng thêm: `ten_sai_trong_vung`, `ten_bien_sai`, `duong_luoi_bo`, `thieu_tinh`, `thieu_quan_dao`.
 

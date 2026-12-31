@@ -136,6 +136,26 @@ def test_real_nine_dash_relations(tmp_path):
     assert [k for k in load(tmp_path / "b.osm.pbf") if k[0] in "wr"] == ["w12"]
 
 
+def test_hollow_claims_and_old_province_labels(tmp_path):
+    # File cắt sẵn giữ lại relation nhưng không kèm way nào, nên không suy ra được vị trí
+    w = osmium.SimpleWriter(str(tmp_path / "a.osm.pbf"))
+    for i, t in enumerate([{"place": "state", "name": "Kon Tum"}, {"place": "city", "name": "Kon Tum"},
+                           {"place": "state", "name": "Huyện Hương Sơn"}, {"place": "state", "name": "Gia Lai"}], 1):
+        w.add_node(m.Node(id=i, version=1, location=(107.9, 14.3), tags=t))
+    a = {"type": "boundary", "boundary": "administrative", "admin_level": "6", "name": "南沙区"}
+    for i, t in enumerate([{**a, "division_code": "460303"}, {**a, "division_code": "440115"},
+                           {"boundary": "disputed", "claimed_by": "VN;CN", "name": "Spratly Islands"},
+                           {"boundary": "administrative", "admin_level": "4", "name": "广西壮族自治区"}], 20):
+        w.add_relation(m.Relation(id=i, version=1, tags=t, members=[("w", 999, "outer")]))
+    w.close()
+    assert sum(k in ("bo_tinh_cu", "bo_don_vi_hanh_chinh") for k, _, _ in check(tmp_path / "a.osm.pbf")) == 4
+    fix(tmp_path / "a.osm.pbf", tmp_path / "b.osm.pbf", add_labels=False)
+    got = load(tmp_path / "b.osm.pbf")
+    assert not got["n1"][0] and not got["n3"][0]
+    assert got["n2"][0]["name"] == "Kon Tum" and got["n4"][0]["name"] == "Gia Lai"
+    assert [k for k in got if k[0] == "r"] == ["r21", "r23"]
+
+
 def test_southern_shelf_is_not_truong_sa(fixed):
     labels = {t["name"]: t for t, _ in fixed[0].values() if t.get("source") == "osmvn"}
     assert labels["Đá Tây Nam"]["is_in"].startswith("Đặc khu Trường Sa")

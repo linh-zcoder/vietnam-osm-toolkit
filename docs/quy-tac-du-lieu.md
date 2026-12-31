@@ -56,6 +56,7 @@ Nhận diện bằng tên: "nine-dash line", "đường lưỡi bò", "đường
 - 34 đơn vị cấp tỉnh theo [Nghị quyết 202/2025/QH15](https://thuvienphapluat.vn/van-ban/Bo-may-hanh-chinh/Nghi-quyet-202-2025-QH15-660927.aspx).
 - [Đồng Nai](https://baochinhphu.vn/quoc-hoi-thong-qua-nghi-quyet-thanh-lap-thanh-pho-dong-nai-truc-thuoc-trung-uong-hieu-luc-tu-30-4-2026-102260424101215806.htm) là thành phố từ 30/4/2026, [Quảng Ninh](https://luatvietnam.vn/tin-van-ban-moi/tu-hom-nay-viet-nam-co-8-thanh-pho-truc-thuoc-trung-uong-186-112026-article.html) từ 1/9/2026, [Bắc Ninh](https://www.vietnam.vn/tu-20-9-2026-bac-ninh-chinh-thuc-la-thanh-pho-truc-thuoc-trung-uong) từ 20/9/2026.
 - Relation mang tên một trong 29 tỉnh đã sáp nhập bị xoá.
+- Nhãn `place=state` mang tên tỉnh cũ, như "Kon Tum", bị bỏ. Thành phố, phường trùng tên với tỉnh cũ vẫn được giữ.
 
 Lib sửa tên, không vẽ lại ranh giới tỉnh. Hình dạng tỉnh lấy nguyên từ OSM.
 
