@@ -71,7 +71,11 @@ def main(argv=None):
         return _map(a)
 
     if a.cmd == "check":
-        issues = check(a.input)
+        try:
+            issues = check(a.input)
+        except (OSError, RuntimeError) as e:
+            print(f"Lỗi: {e}", file=sys.stderr)
+            return 2
         for i in issues:
             print("\t".join(i))
         print(f"{len(issues)} lỗi" if issues else "Đạt", file=sys.stderr)

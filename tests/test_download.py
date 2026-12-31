@@ -98,5 +98,6 @@ def test_cli_errors_without_traceback(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr("osmvn.__main__.download", lambda *a, **k: pytest.fail("không được tải khi file ra đã có"))
     assert main(["build", "-o", str(out)]) == 1
     assert "-f" in capsys.readouterr().err
+    assert main(["check", str(tmp_path / "khong-co.pbf")]) == 2
     assert main(["fix", str(tmp_path / "khong-co.pbf"), "-o", str(tmp_path / "x.osm.pbf")]) == 1
     assert "Lỗi" in capsys.readouterr().err

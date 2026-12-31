@@ -29,6 +29,7 @@ For the whole country:
 | CPU | 1 core | x86-64 with AVX2, or ARM64. 4 cores recommended |
 | RAM | 1 GB | 8 GB, 16 GB recommended |
 | Free disk | 2 GB | 20 GB, SSD recommended |
+| Time, including download | 5 to 8 minutes | About 11 minutes on 4 cores, 16 GB RAM and a fast connection |
 
 ## Install
 

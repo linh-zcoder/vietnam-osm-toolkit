@@ -59,7 +59,7 @@ Sửa một file có sẵn. File đầu vào không bị thay đổi.
 
 ### `osmvn check FILE`
 
-Tìm những chỗ còn sai. In mỗi lỗi một dòng, thoát mã 0 khi đạt và mã 1 khi còn lỗi, nên dùng được trong CI.
+Tìm những chỗ còn sai. In mỗi lỗi một dòng, thoát mã 0 khi đạt, mã 1 khi còn lỗi và mã 2 khi không đọc được file, nên dùng được trong CI.
 
 ## Đọc file báo cáo
 

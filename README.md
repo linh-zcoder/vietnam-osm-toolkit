@@ -41,7 +41,7 @@ Mức dưới đây tính cho dữ liệu cả nước.
 | CPU | 1 nhân | x86-64 có AVX2, hoặc ARM64. Nên có 4 nhân |
 | RAM | 1 GB | 8 GB, nên có 16 GB |
 | Ổ đĩa trống | 2 GB | 20 GB, nên dùng SSD |
-| Thời gian | 5 đến 8 phút, gồm cả tải | Thêm khoảng 7 phút sau khi có dữ liệu, chưa tính tải vùng biển |
+| Thời gian, gồm cả tải | 5 đến 8 phút | Khoảng 11 phút trên máy 4 nhân, 16 GB RAM, mạng nhanh |
 
 Số đo chi tiết: [sửa dữ liệu](docs/huong-dan.md#yêu-cầu-máy-chủ), [dựng bản đồ](docs/tu-host.md#yêu-cầu-máy).
 
@@ -112,7 +112,7 @@ Bước tiếp theo là [tạo tile từ file đã sửa](docs/huong-dan.md#tạ
 osmvn map up
 ```
 
-Lệnh này tải dữ liệu, sửa, tạo tile, chỉ mục tìm kiếm và đồ thị đường, rồi chạy bốn service bằng Docker. Xong thì mở <http://localhost:8080>. Bị ngắt giữa chừng thì chạy lại lệnh cũ, phần đã xong sẽ được bỏ qua.
+Lệnh này tải dữ liệu, sửa, tạo tile, chỉ mục tìm kiếm và đồ thị đường, rồi chạy bốn service bằng Docker. Xong thì mở <http://localhost:8080>. Bị ngắt giữa chừng thì chạy lại lệnh cũ, phần đã xong sẽ được bỏ qua. Mạng đứt khi tải từ Geofabrik thì lệnh tự thử lại và tải tiếp.
 
 | Service | Việc | Công cụ | Cổng |
 |---|---|---|---|
