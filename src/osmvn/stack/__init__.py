@@ -11,6 +11,7 @@ from pathlib import Path
 
 from ..download import UA, download
 from ..engine import fix
+from . import searchdata
 from .style import build_style
 
 # Ghim phiên bản để hai máy dựng ra cùng một bản đồ. Đổi ở đây khi nâng cấp.
@@ -115,6 +116,8 @@ class Stack:
         self.log("• Chạy các service")
         self.compose("up", "-d", "--force-recreate", "--remove-orphans")
         self.wait()
+        # Itinera chuẩn bị chỉ mục ở lần hỏi đầu, mất khoảng 10 giây. Hỏi trước để người dùng khỏi chờ.
+        _alive(f"http://localhost:{PORTS['route']}/route?from=21.0285,105.8542&to=21.0245,105.8412", timeout=60)
 
     def data(self, pbf, refresh):
         out = self.root / "data/vietnam.osm.pbf"
@@ -151,9 +154,12 @@ class Stack:
         tmp = out.parent / "new"
         shutil.rmtree(tmp, ignore_errors=True)
         tmp.mkdir()
-        self.docker("search", "build", "--pbf", self._in(data), "--cc", "vn", "--out", self._in(tmp))
+        src = data.with_name("search.osm.pbf")
+        searchdata.build(str(data), src)
+        self.docker("search", "build", "--pbf", self._in(src), "--cc", "vn", "--out", self._in(tmp))
         os.replace(tmp / "vn.idx", out)
         shutil.rmtree(tmp)
+        src.unlink()
 
     def _route(self, data, out):
         # Bỏ qua entrypoint của image: khi chưa có graph.bin, nó ngủ mãi thay vì chạy lệnh.
@@ -194,7 +200,8 @@ class Stack:
                  "ports": [f"{self.bind}:{PORTS[name]}:{INNER[name]}"]}
             if name == "web":
                 s["volumes"] = ["./web:/public:ro"]
-                s["environment"] = {"SERVER_ROOT": "/public", "SERVER_PORT": "80"}
+                # Mặc định service này nghe trên IPv6 và không khởi động được trên máy tắt IPv6.
+                s["environment"] = {"SERVER_HOST": "0.0.0.0", "SERVER_PORT": "80", "SERVER_ROOT": "/public"}
             else:
                 s["volumes"] = [f"./{m}:/w/{m}:ro" for m in mounts[name]]
                 s["command"] = cmd[name]
@@ -281,9 +288,9 @@ def _json(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-def _alive(url):
+def _alive(url, timeout=3):
     try:
-        with urllib.request.urlopen(url, timeout=3) as r:
+        with urllib.request.urlopen(url, timeout=timeout) as r:
             return r.status == 200
     except OSError:
         return False

@@ -9,14 +9,25 @@
 | `route` | [Itinera](https://github.com/GeoLang/itinera) | Chỉ đường, vùng đi tới được, ma trận thời gian | 5000 |
 | `web` | [static-web-server](https://github.com/static-web-server/static-web-server) | Trang bản đồ mẫu, dùng [MapLibre](https://maplibre.org/) | 8080 |
 
-> **Trạng thái: thử nghiệm.** Phần điều khiển đã có kiểm thử, nhưng chưa chạy trọn quy trình với dữ liệu cả nước.
-
 ## Yêu cầu máy
 
 - [Docker](https://docs.docker.com/get-docker/) có Docker Compose, và Python 3.10 trở lên.
 - CPU x86-64 đời 2013-2015 trở đi (có AVX2), hoặc ARM64.
-- RAM: **ước tính** 16 GB để dựng, chưa đo trên dữ liệu Việt Nam. Bước tạo tile tốn nhất. Tài liệu của Martin ghi 8,4 GB cho riêng Berlin (file 100 MB, 24 luồng).
-- Ổ đĩa trống 20 GB, nên dùng SSD. Đây cũng là ước tính.
+- RAM 8 GB, nên có 16 GB. Trên macOS và Windows, đây là phần RAM cấp cho Docker.
+- Ổ đĩa trống 20 GB, nên dùng SSD.
+
+Số đo trên máy 4 nhân, 16 GB RAM, dữ liệu cả nước ngày 21/12/2026 đã qua `osmvn fix` (414 MB):
+
+| Bước | Thời gian | RAM cao nhất | Kết quả |
+|---|---:|---:|---:|
+| Tạo tile, zoom 0-14 | 3 phút 33 giây | khoảng 4,5 GB | 429 MB |
+| Tạo chỉ mục tìm kiếm | 57 giây | 1,4 GB | 30 MB |
+| Tạo đồ thị đường | 2 phút | 6,7 GB | 1,5 GB |
+| **Khi đang phục vụ** | | **4-5,5 GB** | |
+
+RAM tạo tile đo khi chưa ghép vùng biển, nên bản đầy đủ có thể cần nhiều hơn. Bảng chưa tính thời gian tải và `osmvn fix`, bước này thêm khoảng 4 phút. Gần như toàn bộ RAM khi phục vụ là của Itinera. Cả thư mục bản đồ chiếm khoảng 3 GB, thêm khoảng 1 GB cho image Docker và file tạm.
+
+Máy chủ chỉ phục vụ cũng cần khoảng 8 GB RAM. Nếu không cần chỉ đường, chạy `docker compose -f ban-do/compose.yaml stop route` thì ba service còn lại dùng dưới 100 MB.
 
 ## Cài và chạy
 
@@ -122,11 +133,15 @@ Nếu dùng style khác với tile này, hãy tự kiểm tra lại các điểm
 ## Giới hạn
 
 - **Xe máy:** Itinera chưa có chế độ này. Dùng `car` thì đường cấm ô tô bị bỏ qua và thời gian có thể sai.
+- **Đường dài:** trong thành phố trả lời trong vài chục mili giây, Hà Nội - Hải Phòng khoảng 1 giây, Hà Nội - TP.HCM khoảng 6 giây. Itinera cần khoảng 10 giây chuẩn bị ở yêu cầu đầu tiên. `osmvn map up` tự làm bước này, nhưng khi máy chủ khởi động lại thì yêu cầu đầu tiên vẫn phải chờ.
+- **Không tìm được đường:** một số điểm trả về lỗi 404, nhất là với xe đạp. Hãy xử lý trường hợp này trong ứng dụng.
 - **Giao thông:** thời gian đi không tính tắc đường.
 - **Số nhà:** chỉ tìm được số nhà đã có trong OSM, ở Việt Nam còn thiếu nhiều.
 - **Giấy phép:** Itinera dùng [AGPL-3.0](https://github.com/GeoLang/itinera/blob/main/LICENSE). Nếu bạn sửa mã Itinera rồi cho người khác dùng qua mạng, bạn phải công bố phần sửa. Martin và Tachyon dùng giấy phép MIT hoặc Apache.
 
 ## Xử lý sự cố
+
+Phần tải từ Geofabrik, lệnh `update`, cấu hình Caddy, máy ARM, macOS và Windows chưa được chạy thử với bản đồ tự host. Gặp lỗi thì [mở issue](https://github.com/linh-zcoder/vietnam-osm-toolkit/issues/new/choose).
 
 Xem log: `docker compose -f ban-do/compose.yaml logs route`.
 

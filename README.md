@@ -109,6 +109,7 @@ Thời gian chạy khoảng 4 đến 6 phút, chưa tính lúc tải.
 ## Tài liệu
 
 - [Hướng dẫn sử dụng](docs/huong-dan.md): lệnh, tạo tile, cập nhật định kỳ, xử lý sự cố
+- [Dựng bản đồ tự host](docs/tu-host.md): hiển thị, tìm kiếm và chỉ đường bằng service Rust, cài bằng một lệnh
 - [Quy tắc dữ liệu](docs/quy-tac-du-lieu.md): lib quyết định sửa hay giữ như thế nào
 - [Danh sách đảo, đá, bãi](docs/danh-sach-dao.md)
 - [API Python](docs/api.md)
