@@ -42,7 +42,7 @@ MAPLIBRE_FILES = ("maplibre-gl.mjs", "maplibre-gl-shared.mjs", "maplibre-gl-work
 
 # Đất liền, Hoàng Sa, Trường Sa và thềm lục địa phía nam.
 BBOX = "102.0,6.0,118.0,23.5"
-MIN_FREE_GB = 20
+MIN_FREE_GB = 8  # đo được cao nhất 5,2 GB lúc tạo tile, thêm file gốc 0,4 GB, image 0,3 GB và phần dư
 
 
 class StackError(RuntimeError):
