@@ -1,0 +1,22 @@
+name: Thử tải tiếp từ Geofabrik
+on:
+  push:
+    branches: [test/geofabrik-build]
+    paths: [.github/workflows/tai-tiep.yml]
+permissions:
+  contents: read
+jobs:
+  resume:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: pip install -q git+https://github.com/linh-zcoder/vietnam-osm-toolkit || (python3 -m venv v && v/bin/pip install -q git+https://github.com/linh-zcoder/vietnam-osm-toolkit && echo "$PWD/v/bin" >> $GITHUB_PATH)
+      - run: |
+          (timeout -s KILL 8 osmvn build -o a.osm.pbf 2>&1 | tail -c 60) || true
+          ls -l *.part
+          python3 - <<'P' || v/bin/python - <<'P2'
+          import osmvn; s=[]; osmvn.download(progress=lambda d,t: s.append((d,t))); print("TIEP TU", s[0], "DEN", s[-1])
+          P
+          import osmvn; s=[]; osmvn.download(progress=lambda d,t: s.append((d,t))); print("TIEP TU", s[0], "DEN", s[-1])
+          P2
+          ls -l
