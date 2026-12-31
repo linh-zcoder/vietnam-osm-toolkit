@@ -38,7 +38,7 @@ Mức dưới đây tính cho dữ liệu cả nước.
 | | Chỉ sửa dữ liệu | Dựng cả bản đồ |
 |---|---|---|
 | Phần mềm | Python 3.10 trở lên | Python 3.10 trở lên, [Docker](https://docs.docker.com/get-docker/) có Docker Compose |
-| CPU | 1 nhân | x86-64 có AVX2, hoặc ARM64. Nên có 4 nhân |
+| CPU | 1 nhân | x86-64 có AVX2, nên có 4 nhân. Chưa hỗ trợ ARM, gồm cả Mac chip M |
 | RAM | 1 GB | 8 GB, nên có 16 GB |
 | Ổ đĩa trống | 2 GB | 20 GB, nên dùng SSD |
 | Thời gian, gồm cả tải | 5 đến 8 phút | Khoảng 11 phút trên máy 4 nhân, 16 GB RAM, mạng nhanh |
@@ -170,7 +170,7 @@ File Geofabrik **không có dữ liệu Hoàng Sa và thiếu phần lớn Trư�
 - **Đường lưỡi bò.** Lib nhận diện theo tên. Đường không có tên và không thuộc relation có tên sẽ không bị phát hiện.
 - **Ranh giới Đặc khu Trường Sa.** File đã sửa không còn ranh giới này. [Lý do](docs/quy-tac-du-lieu.md#vì-sao-bỏ-cả-vòng-ranh-giới-của-việt-nam).
 - **Lớp ngoài OSM.** Nếu bạn tự tạo tile, công cụ có thể vẽ thêm dữ liệu Natural Earth ở zoom thấp, và lib không sửa được lớp đó. [Cách kiểm tra](docs/huong-dan.md#kiểm-tra-lớp-natural-earth).
-- **Bản đồ tự host.** Mới chạy thử trên Linux x86-64, chưa thử trên macOS, Windows và ARM. Chưa có chế độ chỉ đường cho xe máy. [Các giới hạn khác](docs/tu-host.md#giới-hạn).
+- **Bản đồ tự host.** Mới chạy thử trên Linux x86-64, chưa thử trên Windows và Mac chip Intel. Máy ARM, gồm cả Mac chip M, chưa chạy được đủ bộ vì phần chỉ đường chỉ có bản cho x86-64. Chưa có chế độ chỉ đường cho xe máy. [Các giới hạn khác](docs/tu-host.md#giới-hạn).
 
 ## Tài liệu
 

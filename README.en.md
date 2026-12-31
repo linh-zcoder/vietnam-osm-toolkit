@@ -26,7 +26,7 @@ For the whole country:
 | | Correct data only | Full map |
 |---|---|---|
 | Software | Python 3.10+ | Python 3.10+, [Docker](https://docs.docker.com/get-docker/) with Docker Compose |
-| CPU | 1 core | x86-64 with AVX2, or ARM64. 4 cores recommended |
+| CPU | 1 core | x86-64 with AVX2, 4 cores recommended. ARM, including Apple silicon, is not supported yet |
 | RAM | 1 GB | 8 GB, 16 GB recommended |
 | Free disk | 2 GB | 20 GB, SSD recommended |
 | Time, including download | 5 to 8 minutes | About 11 minutes on 4 cores, 16 GB RAM and a fast connection |
@@ -103,7 +103,7 @@ The Geofabrik extract **has no data for Hoàng Sa and lacks most of Trường Sa
 - The nine-dash line rule matches by name. An unnamed line outside a named relation is not detected.
 - The output has no boundary for the Trường Sa special zone, because OSM only draws part of it.
 - If you build your own tiles, the tool may add Natural Earth layers at low zoom. `osmvn` cannot correct those.
-- The self-hosted map has only been tested on Linux x86-64. Routing has no motorbike profile yet.
+- The self-hosted map has only been tested on Linux x86-64. It does not fully run on ARM, because the routing image is x86-64 only. Routing has no motorbike profile yet.
 
 ## License
 
