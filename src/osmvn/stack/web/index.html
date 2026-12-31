@@ -20,7 +20,7 @@
   li button:focus-visible { outline: 2px solid #1f6feb; }
   small { color: #666; display: block; }
   #note { padding: 0 12px 10px; margin: 0; color: #555; }
-  #note:empty { display: none; }
+  #note:empty, [hidden] { display: none !important; }
 </style>
 <div id="panel">
   <form id="form">
@@ -41,6 +41,9 @@
 import * as maplibregl from './maplibre-gl.mjs';
 const $ = id => document.getElementById(id);
 const api = await (await fetch('config.json')).json();
+if (!api.tiles) document.body.textContent = 'Service tiles chưa bật nên không có bản đồ để xem.';
+$('q').hidden = !api.search;
+$('modes').hidden = $('note').hidden = !api.route;
 const map = new maplibregl.Map({ container: 'map', style: api.tiles + '/style/vietnam', hash: true,
   maxBounds: [[98.5, 4], [121.5, 25.5]] }); // ngoài vùng này không có tile
 map.addControl(new maplibregl.NavigationControl());
@@ -76,8 +79,8 @@ async function search() {
         map.flyTo({ center: f.geometry.coordinates, zoom: 15 });
       });
     }));
-    if (!features.length) say('Không tìm thấy.');
-  } catch { say('Service tìm kiếm chưa trả lời.'); }
+    if (!features.length) $('hits').replaceChildren(item('Không tìm thấy.'));
+  } catch { $('hits').replaceChildren(item('Service tìm kiếm chưa trả lời.')); }
 }
 $('q').oninput = () => { clearTimeout(timer); timer = setTimeout(search, 200); };
 $('form').onsubmit = e => { e.preventDefault(); search(); };
@@ -120,6 +123,7 @@ map.on('load', () => {
     paint: { 'line-color': '#1f6feb', 'line-width': 6, 'line-opacity': 0.8 } });
 });
 map.on('click', e => {
+  if (!api.route) return;
   if (pins.length === 2) clear();
   const pin = new maplibregl.Marker({ draggable: true }).setLngLat(e.lngLat).addTo(map);
   pin.on('dragend', route);

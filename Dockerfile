@@ -18,6 +18,8 @@ COPY pyproject.toml README.md LICENSE ./
 COPY src src
 RUN pip install --no-cache-dir .
 # Có sẵn file vietnam-osmvn.osm.pbf cạnh Dockerfile thì dùng luôn, không tải từ Geofabrik.
+# Bỏ bớt service: --build-arg SERVICES="tiles search"
+ARG SERVICES="tiles search route"
 COPY docker/build.py vietnam-osmvn.osm.pbf* ./
 RUN python build.py data
 RUN python build.py water
@@ -31,14 +33,14 @@ COPY --from=martin /usr/local/bin/martin /usr/local/bin/
 COPY --from=tachyon /tachyon /usr/local/bin/
 COPY --from=itinera /usr/local/bin/itinera /usr/local/bin/
 COPY --from=caddy /usr/bin/caddy /usr/local/bin/
-COPY --from=build /w/route/graph.bin /w/route/
-COPY --from=build /w/tiles/vietnam.mbtiles /w/tiles/
-COPY --from=build /w/search/vn.idx /w/search/
+COPY --from=build /w/route /w/route
+COPY --from=build /w/tiles /w/tiles
+COPY --from=build /w/search /w/search
 COPY --from=build /w/fonts /w/fonts
 COPY --from=build /w/web /w/web
-COPY docker/Caddyfile docker/start.sh docker/NGUON.txt /w/
+COPY src/osmvn/stack/Caddyfile docker/start.sh /w/
 USER 65532:65532
-# Đặt off để tắt chỉ đường, khi đó chỉ cần dưới 1 GB RAM.
-ENV ROUTE=on XDG_DATA_HOME=/tmp
+ARG SERVICES="tiles search route"
+ENV SERVICES=$SERVICES XDG_DATA_HOME=/tmp
 EXPOSE 8080
 CMD ["bash", "/w/start.sh"]

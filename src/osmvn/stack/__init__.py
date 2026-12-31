@@ -19,12 +19,11 @@ IMAGES = {
     "tiles": "ghcr.io/maplibre/martin:2.1.0",
     "search": "ghcr.io/marselnenaj/tachyon:0.2.21",
     "route": "ghcr.io/geolang/itinera:v0.6.0",
-    "web": "joseluisq/static-web-server:2",
+    "web": "caddy:2.10",
 }
 BINARIES = {"tiles": "martin", "search": "tachyon", "route": "itinera"}
-PORTS = {"web": 8080, "tiles": 3000, "search": 8789, "route": 5000}
-INNER = {"web": 80, "tiles": 3000, "search": 8789, "route": 3000}
-HEALTH = {"web": "/", "tiles": "/health", "search": "/health", "route": "/health"}
+SERVICES = ("tiles", "search", "route")
+INNER = {"tiles": 3000, "search": 8789, "route": 3000}
 
 SCHEMA_URL = "https://raw.githubusercontent.com/maplibre/martin/martin-v2.1.0/docs/snippets/openmaptiles.yaml"
 SCHEMA_SHA = "7180d2e583acf28b093a1a082c21104d5184a4fe03a52fedff3f3dbe3901b606"
@@ -39,6 +38,10 @@ FONTS = {
 MAPLIBRE_URL = "https://registry.npmjs.org/maplibre-gl/-/maplibre-gl-6.23.1.tgz"
 MAPLIBRE_SHA1 = "55a13d00794d0ebd8bd331cc7017500427769677"
 MAPLIBRE_FILES = ("maplibre-gl.mjs", "maplibre-gl-shared.mjs", "maplibre-gl-worker.mjs", "maplibre-gl.css")
+
+HERE = Path(__file__).parent
+# Caddy điền địa chỉ thật vào đây khi trình duyệt gọi.
+TILES_URL = "{{.Req.Header.Get `X-Forwarded-Proto` | default `http`}}://{{.Req.Host}}/tiles"
 
 # Đất liền, Hoàng Sa, Trường Sa và thềm lục địa phía nam.
 BBOX = "102.0,6.0,118.0,23.5"
@@ -83,19 +86,20 @@ def _fetch(url, dst, sha256=None, log=print):
 
 
 class Stack:
-    def __init__(self, root="ban-do", *, public_url=None, bind="127.0.0.1", bbox=BBOX, memory="2GiB", log=print,
-                 native=False):
+    """Một bản đồ trong thư mục `root`. Bỏ trống services, bind, port thì dùng giá trị của lần `up` trước."""
+
+    def __init__(self, root="ban-do", *, services=None, bind=None, port=None, bbox=BBOX, log=print, native=False):
         self.root = Path(root).resolve()
-        self.public_url = public_url.rstrip("/") if public_url else None
-        self.bind, self.bbox, self.memory, self.log = bind, bbox, memory, log
+        self.bbox, self.log = bbox, log
         self.native = native  # chạy thẳng martin, tachyon, itinera thay vì qua Docker. Khi đó root phải là /w
         self.state_file = self.root / "state.json"
-
-    def url(self, service):
-        """Địa chỉ trình duyệt dùng để gọi một service."""
-        if self.public_url:
-            return self.public_url + ("" if service == "web" else f"/{service}")
-        return f"http://localhost:{PORTS[service]}"
+        old = self._state().get("options", {})
+        if bad := set(services or ()) - set(SERVICES):
+            raise StackError(f"Không có service {', '.join(sorted(bad))}. Chọn trong: {', '.join(SERVICES)}.")
+        self.services = [s for s in SERVICES if s in (services or old.get("services", SERVICES))]
+        self.bind = bind or old.get("bind", "127.0.0.1")
+        self.port = port or old.get("port", 8080)
+        self.url = f"http://{'localhost' if self.bind in ('127.0.0.1', '0.0.0.0') else self.bind}:{self.port}"
 
     # --- từng bước -------------------------------------------------------
 
@@ -106,16 +110,17 @@ class Stack:
         free = shutil.disk_usage(self.root).free / 1e9
         if free < MIN_FREE_GB and not (self.root / "tiles/vietnam.mbtiles").exists():
             raise StackError(f"Ổ đĩa còn {free:.0f} GB, cần khoảng {MIN_FREE_GB} GB.")
-        self.build(self.data(pbf, refresh))
+        self.build(self.data(pbf, refresh), self.services)
         self.assets()
         self.write_config()
         self.log("• Chạy các service")
         self.compose("up", "-d", "--force-recreate", "--remove-orphans")
         self.wait()
         # Itinera chuẩn bị chỉ mục ở lần hỏi đầu, mất khoảng 10 giây. Hỏi trước để người dùng khỏi chờ.
-        _alive(f"http://localhost:{PORTS['route']}/route?from=21.0285,105.8542&to=21.0245,105.8412", timeout=60)
+        if "route" in self.services:
+            _alive(f"{self.url}/route/route?from=21.0285,105.8542&to=21.0245,105.8412", timeout=60)
 
-    def build(self, data, steps=("tiles", "search", "route")):
+    def build(self, data, steps=SERVICES):
         key = self._sig(data)
         if "tiles" in steps:
             self._step("tiles", [key, IMAGES["tiles"], self.bbox, SCHEMA_SHA], "tiles/vietnam.mbtiles",
@@ -156,7 +161,7 @@ class Stack:
         (self.root / "tmp").mkdir(exist_ok=True)
         self.docker("tiles", "cp", "--mode", "bulk", "--config", "/w/data/openmaptiles.yaml",
                     "--output-file", self._in(out), "--format", "mvt", "--max-zoom", "14",
-                    "--bbox", self.bbox, "--memory", self.memory, "--temp-dir", "/w/tmp")
+                    "--bbox", self.bbox, "--memory", "2GiB", "--temp-dir", "/w/tmp")
 
     def _search(self, data, out):
         tmp = out.parent / "new"
@@ -186,36 +191,35 @@ class Stack:
             with tarfile.open(tgz) as t:
                 for f in MAPLIBRE_FILES:
                     (web / f).write_bytes(t.extractfile(f"package/dist/{f}").read())
-        shutil.copyfile(Path(__file__).parent / "web/index.html", web / "index.html")
+        for f in HERE.glob("web/*"):
+            shutil.copyfile(f, web / f.name)
+        _json(web / "style.json", build_style(TILES_URL))
 
     def write_config(self):
-        (self.root / "styles").mkdir(exist_ok=True)
-        _json(self.root / "styles/vietnam.json", build_style(self.url("tiles")))
-        _json(self.root / "web/config.json", {k: self.url(k) for k in ("tiles", "search", "route")})
+        shutil.copyfile(HERE / "Caddyfile", self.root / "Caddyfile")
         (self.root / "compose.yaml").write_text(self.compose_file(), encoding="utf-8")
+        state = self._state()
+        state["options"] = {"services": self.services, "bind": self.bind, "port": self.port}
+        _json(self.state_file, state)
 
     def compose_file(self):
         cmd = {
-            "tiles": ["/w/tiles/vietnam.mbtiles", "--font", "/w/fonts", "--style", "/w/styles"],
-            "search": ["serve", "--data", "/w/search", "--listen", "0.0.0.0:8789", "--cors-origin", "*"],
+            "tiles": ["/w/tiles/vietnam.mbtiles", "--font", "/w/fonts"],
+            "search": ["serve", "--data", "/w/search", "--listen", "0.0.0.0:8789"],
             "route": ["serve", "--graph", "/w/route/graph.bin", "--bind", "0.0.0.0:3000"],
-            "web": None,
         }
-        mounts = {"tiles": ["tiles", "fonts", "styles"], "search": ["search"], "route": ["route"]}
         services = {}
-        for name, image in IMAGES.items():
-            s = {"image": image, "restart": "unless-stopped",
-                 "ports": [f"{self.bind}:{PORTS[name]}:{INNER[name]}"]}
-            if name == "web":
-                s["volumes"] = ["./web:/public:ro"]
-                # Mặc định service này nghe trên IPv6 và không khởi động được trên máy tắt IPv6.
-                s["environment"] = {"SERVER_HOST": "0.0.0.0", "SERVER_PORT": "80", "SERVER_ROOT": "/public"}
-            else:
-                s["volumes"] = [f"./{m}:/w/{m}:ro" for m in mounts[name]]
-                s["command"] = cmd[name]
+        for name in self.services:
+            mounts = ["tiles", "fonts"] if name == "tiles" else [name]
+            services[name] = {"image": IMAGES[name], "restart": "unless-stopped", "command": cmd[name],
+                              "volumes": [f"./{m}:/w/{m}:ro" for m in mounts]}
             if name == "route":
-                s["entrypoint"] = ["itinera"]
-            services[name] = s
+                services[name]["entrypoint"] = ["itinera"]
+        env = {name.upper(): f"{name}:{INNER[name]}" for name in SERVICES}
+        services["web"] = {"image": IMAGES["web"], "restart": "unless-stopped",
+                           "ports": [f"{self.bind}:{self.port}:8080"],
+                           "environment": {**env, "SERVICES": " ".join(self.services)},
+                           "volumes": ["./web:/w/web:ro", "./Caddyfile:/etc/caddy/Caddyfile:ro"]}
         # JSON cũng là YAML hợp lệ, nên không cần thêm thư viện yaml.
         return "# Sinh bởi `osmvn map up`, đừng sửa tay.\n" + json.dumps(
             {"name": "osmvn-map", "services": services}, indent=2, ensure_ascii=False) + "\n"
@@ -229,7 +233,7 @@ class Stack:
     def status(self):
         """Trả về {service: chạy được hay không}."""
         self._need_compose()
-        return {s: _alive(f"http://localhost:{PORTS[s]}{HEALTH[s]}") for s in PORTS}
+        return {"web": _alive(self.url), **{s: _alive(f"{self.url}/{s}/health") for s in self.services}}
 
     def wait(self, seconds=180):
         end = time.monotonic() + seconds
@@ -270,7 +274,7 @@ class Stack:
         """Chỉ dựng lại khi đầu vào đổi. Dựng xong mới thay file cũ, nên bản đồ đang chạy không bị hỏng."""
         out = self.root / output
         sig = hashlib.sha256(json.dumps(inputs).encode()).hexdigest()
-        state = json.loads(self.state_file.read_text()) if self.state_file.exists() else {}
+        state = self._state()
         if out.exists() and state.get(name) == sig:
             self.log(f"✓ {title} (đã có)")
             return
@@ -284,6 +288,9 @@ class Stack:
         state[name] = sig
         _json(self.state_file, state)
         self.log(f"✓ {title} ({time.monotonic() - t:.0f} giây, {out.stat().st_size / 1e6:.0f} MB)")
+
+    def _state(self):
+        return json.loads(self.state_file.read_text(encoding="utf-8")) if self.state_file.exists() else {}
 
     @staticmethod
     def _sig(path):

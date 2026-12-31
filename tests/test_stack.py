@@ -97,26 +97,40 @@ def test_up_without_pbf_keeps_the_data_given_before(env, monkeypatch):
     S.Stack(root).up()
 
 
-def test_ports_are_local_by_default(env):
+def compose(root):
+    return json.loads((root / "compose.yaml").read_text(encoding="utf-8").split("\n", 1)[1])["services"]
+
+
+def test_only_one_local_port_is_open(env):
     root, _, pbf = env
     S.Stack(root).up(pbf)
-    text = (root / "compose.yaml").read_text(encoding="utf-8")
-    services = json.loads(text.split("\n", 1)[1])["services"]
-    assert services["web"]["environment"]["SERVER_HOST"] == "0.0.0.0"  # chạy được trên máy tắt IPv6
+    services = compose(root)
     assert set(services) == {"tiles", "search", "route", "web"}
-    assert all(p.startswith("127.0.0.1:") for s in services.values() for p in s["ports"])
+    assert [s["ports"] for s in services.values() if "ports" in s] == [["127.0.0.1:8080:8080"]]
 
 
-def test_public_url(env):
-    root, _, pbf = env
-    S.Stack(root, public_url="https://bando.example.com/").up(pbf)
-    style = json.loads((root / "styles/vietnam.json").read_text(encoding="utf-8"))
-    assert style["sources"]["osm"]["tiles"] == ["https://bando.example.com/tiles/vietnam/{z}/{x}/{y}"]
-    assert json.loads((root / "web/config.json").read_text())["route"] == "https://bando.example.com/route"
+def test_up_with_chosen_services(env):
+    root, docker, pbf = env
+    assert main(["map", "up", "search", "tiles", "--port", "9000", "--dir", str(root), "--pbf", str(pbf)]) == 0
+    assert docker.services() == ["tiles", "search"]
+    assert set(compose(root)) == {"tiles", "search", "web"}
+    # Lần sau không cần gõ lại lựa chọn cũ.
+    docker.calls.clear()
+    assert main(["map", "up", "--dir", str(root)]) == 0
+    assert set(S.Stack(root).status()) == {"web", "tiles", "search"}
+    assert compose(root)["web"]["ports"] == ["127.0.0.1:9000:8080"]
+    # Thêm service thì chỉ dựng phần còn thiếu.
+    assert main(["map", "up", "tiles", "search", "route", "--dir", str(root)]) == 0
+    assert docker.services() == ["route"]
+
+
+def test_unknown_service(tmp_path, capsys):
+    assert main(["map", "up", "tile", "--dir", str(tmp_path)]) == 1
+    assert "tiles, search, route" in capsys.readouterr().err
 
 
 def test_status_before_up(tmp_path, capsys):
-    assert main(["map", "status", str(tmp_path / "chua-co")]) == 1
+    assert main(["map", "status", "--dir", str(tmp_path / "chua-co")]) == 1
     assert "osmvn map up" in capsys.readouterr().err
 
 

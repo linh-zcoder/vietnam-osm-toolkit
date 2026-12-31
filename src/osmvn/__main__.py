@@ -12,23 +12,20 @@ def _progress(done, total):
 
 
 def _map(a):
-    from .stack import PORTS, Stack, StackError
+    from .stack import Stack, StackError
 
-    opts = {k: getattr(a, k) for k in ("public_url", "bind", "memory") if hasattr(a, k)}
-    stack = Stack(a.dir, **opts)
     try:
+        stack = Stack(a.dir, **{k: getattr(a, k) for k in ("services", "bind", "port") if hasattr(a, k)})
         if a.action == "down":
             stack.down()
         elif a.action == "status":
             alive = stack.status()
             for name, ok in alive.items():
-                print(f"{name:7} cổng {PORTS[name]:<5} {'đang chạy' if ok else 'KHÔNG chạy'}")
+                print(f"{name:7} {'đang chạy' if ok else 'KHÔNG chạy'}")
             return 0 if all(alive.values()) else 1
         else:
             stack.up(pbf=getattr(a, "pbf", None), refresh=a.action == "update")
-            print(f"\nBản đồ:     {stack.url('web')}\nStyle:      {stack.url('tiles')}/style/vietnam"
-                  f"\nTìm kiếm:   {stack.url('search')}/api?q=Hà+Nội"
-                  f"\nChỉ đường:  {stack.url('route')}/route?from=21.0285,105.8542&to=20.8449,106.6881")
+            print(f"\nĐang chạy: {', '.join(stack.services)}\nMở bản đồ: {stack.url}")
     except (StackError, OSError) as e:
         print(f"Lỗi: {e}", file=sys.stderr)
         return 1
@@ -58,12 +55,12 @@ def main(argv=None):
     for name, text in (("up", "dựng phần còn thiếu rồi chạy"), ("update", "tải dữ liệu mới, dựng lại rồi chạy"),
                        ("status", "xem service nào đang chạy"), ("down", "dừng, giữ nguyên dữ liệu")):
         s = ms.add_parser(name, help=text)
-        s.add_argument("dir", nargs="?", default="ban-do", help="thư mục bản đồ (mặc định: ban-do)")
-        if name in ("up", "update"):
-            s.add_argument("--public-url", help="địa chỉ công khai, ví dụ https://bando.example.com")
-            s.add_argument("--bind", default="127.0.0.1", help="địa chỉ mở cổng (mặc định chỉ máy này)")
-            s.add_argument("--memory", default="2GiB", help="RAM để sắp xếp khi tạo tile (mặc định 2GiB)")
+        s.add_argument("--dir", default="ban-do", help="thư mục bản đồ (mặc định: ban-do)")
         if name == "up":
+            s.add_argument("services", nargs="*", metavar="SERVICE",
+                           help="chỉ dựng và chạy các service này: tiles, search, route (mặc định: tất cả)")
+            s.add_argument("--port", type=int, help="cổng mở bản đồ (mặc định: 8080)")
+            s.add_argument("--bind", help="0.0.0.0 để máy khác truy cập được (mặc định: chỉ máy này)")
             s.add_argument("--pbf", help="dùng file đã sửa bằng osmvn fix, không tải từ Geofabrik")
     a = p.parse_args(argv)
 
