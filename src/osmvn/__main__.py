@@ -4,11 +4,7 @@ import os
 import sys
 
 from . import __version__, check, download, fix
-
-
-def _progress(done, total):
-    if total:
-        print(f"\rĐang tải {done / 1e6:.0f}/{total / 1e6:.0f} MB", end="", file=sys.stderr)
+from .download import progress_printer
 
 
 def _map(a):
@@ -33,9 +29,10 @@ def _map(a):
 
 
 def main(argv=None):
-    for stream in (sys.stdout, sys.stderr):  # Windows ghi ra file hay pipe bằng bảng mã không có tiếng Việt
+    # Windows ghi ra file hay pipe bằng bảng mã không có tiếng Việt. Ghi từng dòng để cron, CI thấy tiến trình ngay.
+    for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
-            stream.reconfigure(encoding="utf-8")
+            stream.reconfigure(encoding="utf-8", line_buffering=True)
     p = argparse.ArgumentParser(prog="osmvn", description="Tải và sửa bản đồ OSM Việt Nam")
     p.add_argument("--version", action="version", version=__version__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -85,12 +82,10 @@ def main(argv=None):
         print(f"Lỗi: {a.output} đã có. Thêm -f để ghi đè.", file=sys.stderr)
         return 1
     try:
-        src = a.input if a.cmd == "fix" else download(a.cache, progress=_progress)
-        if a.cmd == "build":
-            print(file=sys.stderr)
+        src = a.input if a.cmd == "fix" else download(a.cache, progress=progress_printer())
         rep = fix(src, a.output, zh=a.zh, add_labels=not a.no_labels, overwrite=a.force)
     except (OSError, RuntimeError, ValueError) as e:
-        print(f"\nLỗi: {e}", file=sys.stderr)
+        print(f"Lỗi: {e}", file=sys.stderr)
         return 1
     if a.report:
         with open(a.report, "w", newline="", encoding="utf-8-sig") as fh:

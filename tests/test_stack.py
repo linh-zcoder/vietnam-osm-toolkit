@@ -1,5 +1,6 @@
 import json
 import os
+import socket
 import subprocess
 import sys
 
@@ -18,12 +19,21 @@ class FakeDocker:
 
     def __init__(self, root):
         self.root, self.calls, self.fail = root, [], None
+        self.ram, self.missing = 8 * 10**9, []
 
     def __call__(self, cmd, **kw):
         cmd = [str(c) for c in cmd]
         self.calls.append(cmd)
         if self.fail and self.fail in cmd:
             raise S.StackError("hỏng")
+        if "info" in cmd:
+            return subprocess.CompletedProcess(cmd, 0, stdout=str(self.ram))
+        if "ps" in cmd:
+            return subprocess.CompletedProcess(cmd, 0, stdout="abc123\n")
+        if "inspect" in cmd:
+            if cmd[-1] in self.missing:
+                raise S.StackError("chưa có image")
+            return subprocess.CompletedProcess(cmd, 0, stdout="sha256:0")
         for flag in ("--output-file", "--output", "--out"):
             if flag in cmd:
                 out = self.root / cmd[cmd.index(flag) + 1].removeprefix("/w/")
@@ -33,7 +43,7 @@ class FakeDocker:
             (self.root / cmd[-2].removeprefix("/w/")).write_bytes(b"x")
 
     def services(self):
-        return [next(k for k, v in S.IMAGES.items() if v in c) for c in self.calls if "run" in c]
+        return [next(k for k, v in S.IMAGES.items() if v in c) for c in self.calls if c[:2] == ["docker", "run"]]
 
 
 @pytest.fixture
@@ -50,8 +60,8 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setattr(S, "_run", docker)
     monkeypatch.setattr(S.searchdata, "build", lambda src, dst: dst.write_bytes(b"x"))
     monkeypatch.setattr(S, "_fetch", fetch)
+    monkeypatch.setattr(S, "_in_use", lambda host, port: False)
     monkeypatch.setattr(S, "_alive", lambda url, timeout=3: True)
-    monkeypatch.setattr(S, "MIN_FREE_GB", 0)
     (root / "web").mkdir(parents=True)
     for f in S.MAPLIBRE_FILES:
         (root / "web" / f).touch()
@@ -99,7 +109,7 @@ def test_failed_build_keeps_the_old_map(env):
 def test_up_without_pbf_keeps_the_data_given_before(env, monkeypatch):
     root, docker, pbf = env
     S.Stack(root).up(pbf)
-    monkeypatch.setattr(S, "download", lambda *a: pytest.fail("không được tải lại"))
+    monkeypatch.setattr(S, "download", lambda *a, **k: pytest.fail("không được tải lại"))
     S.Stack(root).up()
 
 
@@ -192,8 +202,8 @@ def test_search_data(tmp_path):
 def test_dockerfile_uses_same_versions():
     from pathlib import Path
     text = (Path(__file__).parents[1] / "Dockerfile").read_text(encoding="utf-8")
-    for service in ("tiles", "search", "route"):
-        assert f"FROM {S.IMAGES[service]} AS" in text
+    for image in S.IMAGES.values():
+        assert f"FROM {image} AS" in text
 
 
 def test_native_runs_binaries(env):
@@ -205,7 +215,7 @@ def test_native_runs_binaries(env):
 
 def test_download_into_an_empty_root(tmp_path, monkeypatch):
     # Dockerfile gọi thẳng bước này khi /w chưa có.
-    monkeypatch.setattr(S, "download", lambda raw: raw.write_bytes(b"goc"))
+    monkeypatch.setattr(S, "download", lambda raw, progress: raw.write_bytes(b"goc"))
     monkeypatch.setattr(S, "fix", lambda src, dst, overwrite: dst.write_bytes(b"da sua"))
     out = S.Stack(tmp_path / "chua-co", native=True).data(None, refresh=False)
     assert out.read_bytes() == b"da sua"
@@ -215,3 +225,46 @@ def test_vietnamese_output_on_windows_code_page(tmp_path):
     env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONPATH": os.pathsep.join(sys.path)}
     r = subprocess.run([sys.executable, "-m", "osmvn", "map", "up", "-h"], env=env, capture_output=True)
     assert r.returncode == 0 and "thư mục bản đồ" in r.stdout.decode("utf-8")
+
+
+def test_low_disk_only_warns(env, monkeypatch, capsys):
+    root, _, pbf = env
+    monkeypatch.setattr(S, "FREE_GB", 10**9)
+    S.Stack(root).up(pbf)
+    assert "Lưu ý: ổ đĩa" in capsys.readouterr().out
+
+
+def test_low_ram_only_warns(env, capsys):
+    root, docker, pbf = env
+    docker.ram = 2 * 10**9
+    S.Stack(root).up(pbf)
+    assert "Docker chỉ được cấp 2.0 GB RAM" in capsys.readouterr().out
+    assert docker.services() == ["tiles", "search", "route"]
+
+
+def test_blocked_image_fails_before_building(env):
+    root, docker, pbf = env
+    docker.missing, docker.fail = [S.IMAGES["web"]], "pull"
+    with pytest.raises(S.StackError, match=r"image caddy:2\.10,"):
+        S.Stack(root).up(pbf)
+    assert docker.services() == []
+
+
+def test_busy_port_fails_before_building(env, monkeypatch):
+    root, docker, pbf = env
+    monkeypatch.setattr(S, "_in_use", lambda host, port: port == 8080)
+    with pytest.raises(S.StackError, match="--port"):
+        S.Stack(root).up(pbf)
+    assert docker.services() == []
+    S.Stack(root, port=9000).up(pbf)
+    monkeypatch.setattr(S, "_in_use", lambda host, port: True)
+    S.Stack(root).up(pbf)  # cổng đang do chính bản đồ này giữ
+    with pytest.raises(S.StackError):
+        S.Stack(root, port=9001).up(pbf)
+
+
+def test_port_in_use():
+    with socket.create_server(("127.0.0.1", 0)) as s:
+        port = s.getsockname()[1]
+        assert S._in_use("127.0.0.1", port)
+    assert not S._in_use("127.0.0.1", port)

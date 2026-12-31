@@ -26,10 +26,10 @@ For the whole country:
 | | Correct data only | Full map |
 |---|---|---|
 | Software | Python 3.10+ | [Docker](https://docs.docker.com/get-docker/) with Docker Compose. Python 3.10+ if you use the `osmvn` command |
-| CPU | 1 core | 2 cores, 64-bit, 4 recommended. x86 machines need AVX2 |
-| RAM | 1 GB | 6 GB to build, 8 GB recommended. 1 GB is enough to run |
-| Free disk | 2 GB | 12 GB for `osmvn map up`, 20 GB for `docker build` |
-| Time, including download | 5 to 8 minutes | About 12 minutes on 4 cores, 16 GB RAM and a fast connection |
+| CPU | 1 core | 2 cores, 64-bit x86 or ARM. x86 machines need AVX2 |
+| RAM | 1 GB | 4 GB to build, 1 GB to run |
+| Free disk | 2 GB | 10 GB for `osmvn map up`, 20 GB for `docker build` |
+| Time, including download | 5 to 8 minutes | About 12 minutes on 4 cores, 20 to 30 on 2 cores |
 
 ## Install
 
@@ -44,7 +44,7 @@ osmvn --version
 
 ```bash
 osmvn build -o vietnam.osm.pbf    # download from Geofabrik and fix
-osmvn check vietnam.osm.pbf       # prints "Đạt" (pass), or exits with 1
+osmvn check vietnam.osm.pbf       # prints "Đạt" (pass), exits with 1 if errors remain, 2 if unreadable
 
 # Fix a file you already have, and log every change
 osmvn fix vietnam-latest.osm.pbf -o vietnam-fixed.osm.pbf --report changes.csv
@@ -113,7 +113,7 @@ The Geofabrik extract **has no data for Hoàng Sa and lacks most of Trường Sa
 - The nine-dash line rule matches by name. An unnamed line outside a named relation is not detected.
 - The output has no boundary for the Trường Sa special zone, because OSM only draws part of it.
 - If you build your own tiles, the tool may add Natural Earth layers at low zoom. `osmvn` cannot correct those.
-- The self-hosted map has only been tested on Linux x86-64, not yet on macOS, Windows or ARM.
+- The self-hosted map has been run in full on Linux (x86-64 and ARM64) and on Apple Silicon macOS, but not yet on Windows.
 
 ## License
 

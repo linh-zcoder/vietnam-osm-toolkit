@@ -7,11 +7,14 @@ if [ "$1" = build ]; then
   tmp=$4
   rm -rf "$tmp"
   mkdir -p "$tmp"
+  # Mặc định mỗi luồng giữ tới 1 GB cache, máy 4 GB RAM không đủ.
   valhalla_build_config --mjolnir-tile-dir "$tmp/tiles" --mjolnir-tile-extract "$3" \
-    --mjolnir-admin "$tmp/admin.sqlite" >"$tmp/valhalla.json"
-  valhalla_build_admins -c "$tmp/valhalla.json" "$2"
-  valhalla_build_tiles -c "$tmp/valhalla.json" "$2"
-  valhalla_build_extract -c "$tmp/valhalla.json" --overwrite
+    --mjolnir-concurrency "$(nproc)" --mjolnir-max-cache-size 300000000 >"$tmp/valhalla.json"
+  # Bỏ valhalla_build_admins: file Geofabrik cắt ở biên giới nên không có vùng quốc gia, chỉ in ra lỗi.
+  for step in "valhalla_build_tiles -c $tmp/valhalla.json $2" "valhalla_build_extract -c $tmp/valhalla.json --overwrite"; do
+    # Log rất dài, chỉ in phần cuối khi hỏng.
+    $step >"$tmp/log" 2>&1 || { code=$?; tail -n 30 "$tmp/log" >&2; exit $code; }
+  done
   rm -rf "$tmp"
 else
   # Mặc định xe máy chỉ đi được tối đa 500 km, không đủ cho Hà Nội - TP.HCM.

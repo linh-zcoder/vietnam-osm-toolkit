@@ -235,3 +235,11 @@ def test_no_boundary_ring_left_in_archipelago(tmp_path):
     fix(tmp_path / "a.osm.pbf", tmp_path / "b.osm.pbf")
     o = load(tmp_path / "b.osm.pbf")
     assert "w1" not in o and o["r1"][1] == [2]
+
+
+def test_failure_leaves_no_partial_output(tmp_path):
+    src = tmp_path / "hong.osm.pbf"
+    src.write_bytes(b"khong phai pbf")
+    with pytest.raises(RuntimeError):
+        fix(src, tmp_path / "ra.osm")
+    assert list(tmp_path.iterdir()) == [src]

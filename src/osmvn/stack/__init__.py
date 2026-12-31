@@ -1,28 +1,33 @@
-"""Dựng bản đồ tự host: tile, tìm kiếm và chỉ đường bằng các service viết bằng Rust, chạy qua Docker."""
+"""Dựng bản đồ tự host: tile, tìm kiếm và chỉ đường chạy qua Docker."""
 import hashlib
 import json
 import os
 import shutil
+import socket
 import subprocess
 import tarfile
 import time
 import urllib.request
 from pathlib import Path
 
-from ..download import UA, download
+from ..download import download, progress_printer, resume, version_of
 from ..engine import fix
 from . import searchdata
 from .style import build_style
 
-# Ghim phiên bản để hai máy dựng ra cùng một bản đồ. Đổi ở đây khi nâng cấp.
+# Ghim cả digest để hai máy dựng ra cùng một bản đồ. Nâng cấp thì đổi ở đây và trong Dockerfile.
 IMAGES = {
-    "tiles": "ghcr.io/maplibre/martin:2.1.0",
-    "search": "ghcr.io/marselnenaj/tachyon:0.2.21",
-    "route": "ghcr.io/valhalla/valhalla:3.9.3",
-    "web": "caddy:2.10",
+    "tiles": "ghcr.io/maplibre/martin:2.1.0"
+             "@sha256:9c65d7f9cff64805d9cc0a1e7d36ce37e5ed525949d1c9a1ea19f8dcbc7d1493",
+    "search": "ghcr.io/marselnenaj/tachyon:0.2.21"
+              "@sha256:841e6bca2fc5ab3dc895acd534c398b1d0ea5e6f6455022365c70e2c7bb9d802",
+    "route": "ghcr.io/valhalla/valhalla:3.9.3"
+             "@sha256:cf618ccafdead96829282acc81a70aa00947c2f28ddcf118f0194acf2fbc7e9d",
+    "web": "caddy:2.10@sha256:c3d7ee5d2b11f9dc54f947f68a734c84e9c9666c92c88a7f30b9cba5da182adb",
 }
 BINARIES = {"tiles": "martin", "search": "tachyon"}
 SERVICES = ("tiles", "search", "route")
+OUTPUTS = {"tiles": "tiles/vietnam.mbtiles", "search": "search/vn.idx", "route": "route/valhalla.tar"}
 HEALTH = {"tiles": "health", "search": "health", "route": "status"}
 INNER = {"tiles": 3000, "search": 8789, "route": 8002}
 
@@ -46,7 +51,8 @@ TILES_URL = "{{.Req.Header.Get `X-Forwarded-Proto` | default `http`}}://{{.Req.H
 
 # Đất liền, Hoàng Sa, Trường Sa và thềm lục địa phía nam.
 BBOX = "102.0,6.0,118.0,23.5"
-MIN_FREE_GB = 10  # đo được cao nhất khoảng 7,5 GB lúc tạo đồ thị đường, cộng image và phần dư
+FREE_GB = 10  # đo được cao nhất 7,5 GB, gồm cả image
+RAM_GB = 3.5  # máy ghi 4 GB thường chỉ còn chừng này cho Docker. Đã dựng được cả nước với 3 GB
 
 
 class StackError(RuntimeError):
@@ -55,7 +61,7 @@ class StackError(RuntimeError):
 
 def _run(cmd, **kw):
     try:
-        subprocess.run(cmd, check=True, **kw)
+        return subprocess.run(cmd, check=True, **kw)
     except FileNotFoundError:
         raise StackError(f"Không tìm thấy lệnh {cmd[0]}.") from None
     except subprocess.CalledProcessError as e:
@@ -63,23 +69,33 @@ def _run(cmd, **kw):
         raise StackError(f"Lệnh lỗi (mã {e.returncode}): {' '.join(map(str, cmd))}{hint}") from None
 
 
+def _output(cmd):
+    return _run(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True).stdout.strip()
+
+
+def _in_use(host, port):
+    """Có chương trình nào đang nghe ở cổng này không."""
+    try:
+        socket.create_connection((host, port), timeout=1).close()
+        return True
+    except OSError:
+        return False
+
+
 def _fetch(url, dst, sha256=None, log=print):
-    """Tải ra file .part rồi mới đổi tên, để lần chạy bị ngắt không để lại file hỏng."""
+    """Tải ra file .part rồi mới đổi tên. Bị ngắt thì lần sau tải tiếp, trừ khi file trên máy chủ đã đổi."""
     if dst.exists():
         return dst
     log(f"  tải {url}")
     dst.parent.mkdir(parents=True, exist_ok=True)
-    tmp, h, done = dst.with_name(dst.name + ".part"), hashlib.sha256(), 0
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60) as r, open(tmp, "wb") as f:
-        total = int(r.headers.get("Content-Length") or 0)
-        while chunk := r.read(1 << 20):
-            f.write(chunk)
-            h.update(chunk)
-            done += len(chunk)
-    if total and done != total:
-        tmp.unlink()
-        raise StackError(f"Tải dở dang: {url}. Chạy lại lệnh để thử lại.")
-    if sha256 and h.hexdigest() != sha256:
+    version = version_of(url)
+    tag = hashlib.sha256((version or "").encode()).hexdigest()[:8]
+    tmp = dst.with_name(f"{dst.name}.{tag}.part")
+    for old in dst.parent.glob(f"{dst.name}.*part"):
+        if old != tmp or not version:
+            old.unlink()
+    resume(url, tmp, progress_printer() if dst.suffix == ".zip" else None, version)
+    if sha256 and hashlib.sha256(tmp.read_bytes()).hexdigest() != sha256:
         tmp.unlink()
         raise StackError(f"SHA-256 không khớp: {url}")
     os.replace(tmp, dst)
@@ -108,9 +124,9 @@ class Stack:
         """Dựng những phần còn thiếu rồi chạy. Gọi lại nhiều lần được."""
         self.check_docker()
         self.root.mkdir(parents=True, exist_ok=True)
-        free = shutil.disk_usage(self.root).free / 1e9
-        if free < MIN_FREE_GB and not (self.root / "tiles/vietnam.mbtiles").exists():
-            raise StackError(f"Ổ đĩa còn {free:.0f} GB, cần khoảng {MIN_FREE_GB} GB.")
+        self.check_port()
+        self.check_resources(refresh)
+        self.pull()
         self.build(self.data(pbf, refresh), self.services)
         self.assets()
         self.write_config()
@@ -121,13 +137,13 @@ class Stack:
     def build(self, data, steps=SERVICES):
         key = self._sig(data)
         if "tiles" in steps:
-            self._step("tiles", [key, IMAGES["tiles"], self.bbox, SCHEMA_SHA], "tiles/vietnam.mbtiles",
+            self._step("tiles", [key, _tag("tiles"), self.bbox, SCHEMA_SHA], OUTPUTS["tiles"],
                        "Tạo tile bằng Martin", lambda out: self._tiles(data, out))
         if "search" in steps:
-            self._step("search", [key, IMAGES["search"]], "search/vn.idx",
+            self._step("search", [key, _tag("search")], OUTPUTS["search"],
                        "Tạo chỉ mục tìm kiếm bằng Tachyon", lambda out: self._search(data, out))
         if "route" in steps:
-            self._step("route", [key, IMAGES["route"]], "route/valhalla.tar",
+            self._step("route", [key, _tag("route")], OUTPUTS["route"],
                        "Tạo đồ thị đường bằng Valhalla", lambda out: self._route(data, out))
 
     def data(self, pbf, refresh):
@@ -145,7 +161,7 @@ class Stack:
         self.log("• Tải dữ liệu OSM từ Geofabrik và sửa biển đảo, tỉnh thành")
         out.parent.mkdir(parents=True, exist_ok=True)
         raw = out.with_name("vietnam-latest.osm.pbf")
-        download(raw)
+        download(raw, progress=progress_printer())
         self._step("data", [self._sig(raw)], "data/vietnam.osm.pbf", "Sửa dữ liệu bằng osmvn",
                    lambda o: fix(raw, o, overwrite=True))
         return out
@@ -160,7 +176,7 @@ class Stack:
         (self.root / "tmp/tiles").mkdir(parents=True)
         self.docker("tiles", "cp", "--mode", "bulk", "--config", "/w/data/openmaptiles.yaml",
                     "--output-file", self._in(out), "--format", "mvt", "--max-zoom", "14",
-                    "--bbox", self.bbox, "--memory", "2GiB", "--temp-dir", "/w/tmp/tiles")
+                    "--bbox", self.bbox, "--memory", "512MiB", "--temp-dir", "/w/tmp/tiles")
 
     def _search(self, data, out):
         tmp = out.parent / "new"
@@ -174,6 +190,7 @@ class Stack:
         src.unlink()
 
     def _route(self, data, out):
+        self.log("  mất từ 3 đến 10 phút với cả nước")
         shutil.copyfile(HERE / "valhalla.sh", self.root / "valhalla.sh")
         self.docker("route", "bash", "/w/valhalla.sh", "build", self._in(data), self._in(out), "/w/tmp/route")
 
@@ -259,6 +276,43 @@ class Stack:
             raise StackError("Cần Docker đang chạy và có Docker Compose. "
                              "Cài tại https://docs.docker.com/get-docker/") from None
 
+    def check_port(self):
+        """Báo ngay nếu cổng đang bị chương trình khác giữ, thay vì sau khi dựng xong."""
+        host = "localhost" if self.bind == "0.0.0.0" else self.bind
+        if _in_use(host, self.port) and not self._owns_port():
+            raise StackError(f"Cổng {self.port} đang có chương trình khác dùng. "
+                             "Chọn cổng khác, ví dụ: osmvn map up --port 9000")
+
+    def _owns_port(self):
+        if self._state().get("options", {}).get("port") != self.port or not (self.root / "compose.yaml").exists():
+            return False
+        return bool(_output(["docker", "compose", "-f", str(self.root / "compose.yaml"), "ps", "-q", "web"]))
+
+    def check_resources(self, refresh):
+        """Chỉ nhắc, không chặn, vì máy yếu hơn mức này vẫn có thể dựng xong."""
+        if not refresh and all((self.root / OUTPUTS[s]).exists() for s in self.services):
+            return
+        free = shutil.disk_usage(self.root).free / 1e9
+        if free < FREE_GB:
+            self.log(f"Lưu ý: ổ đĩa còn {free:.0f} GB, nên có {FREE_GB} GB. Vẫn dựng tiếp.")
+        ram = int(_output(["docker", "info", "--format", "{{.MemTotal}}"]) or 0) / 1e9
+        if 0 < ram < RAM_GB and {"tiles", "route"} & set(self.services):
+            self.log(f"Lưu ý: Docker chỉ được cấp {ram:.1f} GB RAM, nên có 4 GB. Vẫn dựng tiếp, "
+                     "nếu dừng với mã 137 thì tăng RAM trong phần cài đặt của Docker rồi chạy lại.")
+
+    def pull(self):
+        """Tải đủ image trước khi dựng, để registry bị chặn thì biết ngay."""
+        for name in [*self.services, "web"]:
+            try:
+                _output(["docker", "image", "inspect", "--format", "{{.Id}}", IMAGES[name]])
+            except StackError:
+                self.log(f"• Tải image {_tag(name)}")
+                try:
+                    _run(["docker", "pull", "-q", IMAGES[name]], stdout=subprocess.DEVNULL)
+                except StackError:
+                    raise StackError(f"Không tải được image {_tag(name)}, xem thông báo của Docker ở trên. "
+                                     "Thường do mất mạng, hoặc Docker chỉ cho dùng một số image.") from None
+
     def _need_compose(self):
         if not (self.root / "compose.yaml").exists():
             raise StackError(f"Chưa có bản đồ ở {self.root}. Chạy `osmvn map up` trước.")
@@ -294,6 +348,10 @@ class Stack:
 
     def _in(self, path):
         return "/w/" + path.relative_to(self.root).as_posix()
+
+
+def _tag(service):
+    return IMAGES[service].split("@")[0]
 
 
 def _json(path, obj):

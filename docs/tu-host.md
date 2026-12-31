@@ -44,31 +44,42 @@ Trang bản đồ mẫu và cổng chung do [Caddy](https://caddyserver.com/) ph
 
 ## Yêu cầu máy
 
-Mức dưới đây tính cho dữ liệu cả nước, đủ ba service.
+Mức tối thiểu cho dữ liệu cả nước. Lệnh không chặn máy yếu hơn, chỉ nhắc khi RAM hoặc ổ đĩa có vẻ thiếu.
 
-| | Tối thiểu | Nên có |
-|---|---|---|
-| RAM để dựng | 6 GB, trong đó Docker dùng được 5 GB | 8 GB |
-| RAM để chạy | 1 GB | 2 GB |
-| CPU | 2 nhân, 64-bit. Máy x86 cần có AVX2 (đời 2013-2015 trở đi) | 4 nhân |
-| Ổ đĩa trống | 12 GB cho `osmvn map`, 20 GB cho `docker build` | Ổ SSD |
-| Phần mềm | [Docker](https://docs.docker.com/get-docker/) | Thêm Python 3.10 trở lên nếu dùng `osmvn map` |
+| Bạn muốn | CPU | RAM | Ổ đĩa trống |
+|---|---|---|---|
+| Dựng rồi chạy bằng `osmvn map up` | 2 nhân | 4 GB | 10 GB |
+| Dựng rồi chạy bằng `docker build` | 2 nhân | 4 GB | 20 GB |
+| Chỉ chạy bản đồ đã dựng ở máy khác | 1 nhân | 1 GB | 5 GB |
+| Chỉ sửa dữ liệu, không dựng bản đồ | 1 nhân | 1 GB | 2 GB |
 
-- Trên macOS và Windows, vào phần Resources của Docker Desktop để cấp đủ RAM.
-- Dựng xong, `osmvn map` giữ khoảng 3,5 GB trên ổ đĩa. Với Dockerfile, chạy `docker builder prune` để xoá cache.
-- Máy chủ yếu thì dựng ở máy khác rồi chép sang: `docker push`, `docker save`, hoặc chép cả thư mục `ban-do`.
+- CPU 64-bit, x86 hoặc ARM. Máy x86 cần có AVX2 (đời 2013-2015 trở đi).
+- Cần [Docker](https://docs.docker.com/get-docker/). Dùng `osmvn map` thì thêm Python 3.10 trở lên.
+- Trên macOS và Windows, RAM ở đây là phần cấp cho Docker, chỉnh trong phần cài đặt của Docker Desktop hay Rancher Desktop. Có máy mặc định chỉ cấp 2 GB.
+- Bỏ `route` không giảm được RAM lúc dựng, vì tạo tile là bước nặng nhất.
+- `docker build` cần nhiều ổ đĩa hơn vì Docker giữ cache. Dựng xong, chạy `docker builder prune` để lấy lại.
 
-Số đo trên máy 4 nhân, 16 GB RAM:
+Số đo cả nước, máy 2 nhân. Cột "Máy chủ" là `docker build` trong môi trường giới hạn 2 nhân, 3,8 GB RAM, không swap. Cột "Mac" là máy chip Apple, Docker được cấp 2 nhân, 8 GB, đo với bản trước.
 
-| Bước | Thời gian | RAM cao nhất | Kết quả |
-|---|---:|---:|---:|
-| Tải từ Geofabrik và sửa | gần 4 phút | | |
-| Tạo tile | 4 phút | 4,1 GB | 390-430 MB |
-| Tạo chỉ mục tìm kiếm | 1 phút | 1,4 GB | 30 MB |
-| Tạo đồ thị đường | 3 phút | 4,8 GB | 1,2 GB |
-| **Khi đang chạy, cả bốn container** | | **khoảng 260 MB** | |
+| Bước | Máy chủ | Mac | RAM cao nhất | Kết quả |
+|---|---:|---:|---:|---:|
+| Sửa dữ liệu, chưa tính tải | | 2 phút | 0,3 GB | 414 MB |
+| Tạo tile | 6 phút | 4 phút | 2,6 GB | 430 MB |
+| Tạo chỉ mục tìm kiếm | 1 phút | 23 giây | 1,4 GB | 30 MB |
+| Tạo đồ thị đường | 4-5 phút | 10 phút | 1,2 GB | 1,2 GB |
 
-Hai bước nặng nhất đã được chạy trọn với Docker giới hạn đúng 5 GB. Bước tạo đồ thị đường bị lỗi khi chỉ có 3 GB.
+Khi mới chạy, cả bốn container dùng khoảng 260 MB. Con số tăng dần tới khoảng 600 MB nếu có nhiều truy vấn đường dài. Bản Dockerfile đã chạy trọn với giới hạn 700 MB.
+
+### Dựng ở máy khác rồi chép sang
+
+Dùng khi máy chủ có dưới 4 GB RAM. Hai máy phải cùng loại chip, x86 hoặc ARM.
+
+```bash
+docker build -t ban-do https://github.com/linh-zcoder/vietnam-osm-toolkit.git
+docker save ban-do | gzip | ssh user@may-chu 'gunzip | docker load'
+```
+
+Trên máy chủ, chỉ cần chạy lệnh `docker run` ở mục [Chạy nhanh](#chạy-nhanh).
 
 ## Lệnh
 
@@ -115,7 +126,20 @@ curl -G 'http://localhost:8080/route/isochrone' --data-urlencode 'json={
   "costing": "motor_scooter", "contours": [{"time": 15}]}'
 ```
 
-`costing` nhận `motor_scooter` (xe máy, không đi cao tốc), `auto`, `truck`, `bicycle`, `pedestrian` và các loại khác. Tham số đầy đủ nằm trong tài liệu của [Tachyon](https://github.com/marselnenaj/tachyon#http-api--operations) và [Valhalla](https://valhalla.github.io/valhalla/).
+`costing` nhận `motor_scooter`, `auto`, `truck`, `bicycle`, `pedestrian` và các loại khác. Với xe máy, hãy dùng `motor_scooter`, vì `motorcycle` mặc định đi cả cao tốc. Tốc độ chỉnh được bằng `"costing_options": {"motor_scooter": {"top_speed": 60}}`. Ví dụ Hà Nội - Hải Phòng, dữ liệu cuối tháng 12/2026:
+
+| Cách gọi | Quãng đường | Thời gian | Đi cao tốc |
+|---|---:|---:|---|
+| `motor_scooter` | 105 km | 163 phút | Không |
+| `motor_scooter`, `top_speed` 60 | 114 km | 124 phút | Không |
+| `motor_scooter`, `top_speed` 70 | 105 km | 100 phút | Không |
+| `motorcycle` | 111 km | 75 phút | Có |
+| `motorcycle`, `exclude_highways` true | 105 km | 89 phút | Không |
+| `auto` | 124 km | 73 phút | Có |
+
+Dưới `/route/` chỉ mở `route`, `isochrone`, `sources_to_targets`, `optimized_route`, `trace_route`, `locate` và `status`. Muốn mở thêm thì sửa `src/osmvn/stack/Caddyfile`.
+
+ Tham số đầy đủ nằm trong tài liệu của [Tachyon](https://github.com/marselnenaj/tachyon#http-api--operations) và [Valhalla](https://valhalla.github.io/valhalla/).
 
 ## Đưa lên máy chủ
 
@@ -154,7 +178,7 @@ Bản đồ phải ghi nguồn "© OpenMapTiles © những người đóng góp 
 
 ## Giới hạn
 
-- **Đã thử tới đâu:** mới chạy trên Linux x86-64. Các image đều có bản ARM64 nhưng chưa thử. macOS, Windows, chạy sau tên miền thật và `update` sang dữ liệu mới hơn cũng chưa thử.
+- **Đã thử tới đâu:** chạy trọn bộ trên Linux x86-64, Linux ARM64 và macOS chip Apple (Rancher Desktop). Trên Windows và Mac chip Intel mới thử phần sửa dữ liệu.
 - **Chỉ đường xe máy:** tuyến và thời gian dựa trên thẻ đường của OSM và cách tính chung của Valhalla, chưa chỉnh riêng cho Việt Nam. Đường cấm xe máy theo giờ có thể còn thiếu.
 - **Giao thông:** thời gian đi không tính tắc đường.
 - **Số nhà:** chỉ tìm được số nhà đã có trong OSM, ở Việt Nam còn thiếu nhiều.
@@ -164,6 +188,8 @@ Bản đồ phải ghi nguồn "© OpenMapTiles © những người đóng góp 
 
 - **Xem log:** `docker compose -f ban-do/compose.yaml logs`, hoặc `docker logs ban-do` với Dockerfile.
 - **Lỗi mã 137:** hết RAM lúc dựng. Tăng bộ nhớ cho Docker hoặc dựng ở máy mạnh hơn. Chạy lại `osmvn map up` thì không phải làm lại phần đã xong.
+- **"Không tải được image" kèm "allowed images":** Rancher Desktop đang giới hạn image. Vào Preferences, phần Allowed Images, thêm `ghcr.io/maplibre/martin`, `ghcr.io/marselnenaj/tachyon`, `ghcr.io/valhalla/valhalla` và `caddy`, không ghi phiên bản. Dùng Dockerfile thì thêm cả `python`.
+- **"Không xác minh được chứng chỉ" trên macOS:** Python tải từ python.org chưa có chứng chỉ gốc. Chạy file `Install Certificates.command` trong thư mục Python ở Applications.
 - **Cổng 8080 đã bị chiếm:** thêm `--port 9000`, hoặc `-p 9000:8080` với Dockerfile.
 
 Vẫn lỗi thì [mở issue](https://github.com/linh-zcoder/vietnam-osm-toolkit/issues/new/choose).
