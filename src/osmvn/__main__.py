@@ -1,5 +1,6 @@
 import argparse
 import csv
+import json
 import os
 import sys
 
@@ -50,6 +51,7 @@ def main(argv=None):
         s.add_argument("-f", "--force", action="store_true", help="ghi đè file đầu ra")
     c = sub.add_parser("check", help="kiểm tra file, thoát mã 1 nếu còn lỗi")
     c.add_argument("input")
+    c.add_argument("--json", action="store_true", help="in kết quả kiểm tra dưới dạng JSON")
     m = sub.add_parser("map", help="dựng bản đồ tự host (tile, tìm kiếm, chỉ đường), cần Docker")
     ms = m.add_subparsers(dest="action", required=True)
     for name, text in (("up", "dựng phần còn thiếu rồi chạy"), ("update", "tải dữ liệu mới, dựng lại rồi chạy"),
@@ -71,11 +73,18 @@ def main(argv=None):
         try:
             issues = check(a.input)
         except (OSError, RuntimeError) as e:
-            print(f"Lỗi: {e}", file=sys.stderr)
+            if a.json:
+                print(json.dumps({"ok": False, "error": str(e)}, ensure_ascii=False))
+            else:
+                print(f"Lỗi: {e}", file=sys.stderr)
             return 2
-        for i in issues:
-            print("\t".join(i))
-        print(f"{len(issues)} lỗi" if issues else "Đạt", file=sys.stderr)
+        if a.json:
+            rows = [{"code": code, "object": obj or None, "detail": detail} for code, obj, detail in issues]
+            print(json.dumps({"ok": not issues, "count": len(issues), "issues": rows}, ensure_ascii=False))
+        else:
+            for i in issues:
+                print("\t".join(i))
+            print(f"{len(issues)} lỗi" if issues else "Đạt", file=sys.stderr)
         return 1 if issues else 0
 
     if os.path.exists(a.output) and not a.force:
