@@ -7,6 +7,7 @@ Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](h
 ### Sửa lỗi
 
 - `fix` và `build` không còn ghi đè file có sẵn mang tên `part-<tên file đầu ra>`, kể cả khi đó là file đầu vào.
+- Chặn `--report` trùng với file đầu vào, đầu ra hoặc bản gốc lưu bằng `--cache` trước khi tải và sửa dữ liệu.
 
 ## [1.0.0] - 2026-12-31
 

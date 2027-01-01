@@ -54,7 +54,7 @@ Sửa một file có sẵn. File đầu vào không bị thay đổi.
 | `--zh sea` | Chỉ dọn tên tiếng Trung ngoài khơi (mặc định) |
 | `--zh all` | Dọn tên tiếng Trung trên cả file, kể cả đất liền |
 | `--no-labels` | Không thêm nhãn cho đảo còn thiếu |
-| `--report FILE.csv` | Ghi từng thay đổi ra CSV |
+| `--report FILE.csv` | Ghi từng thay đổi ra CSV. Chọn file khác với đầu vào, đầu ra và `--cache` |
 | `-f`, `--force` | Ghi đè file kết quả đã có |
 
 ### `osmvn check FILE`

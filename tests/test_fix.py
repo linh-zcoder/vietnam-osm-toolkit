@@ -3,6 +3,7 @@ import pytest
 from osmium.osm import mutable as m
 
 from osmvn import Provinces, Rules, check, fix
+from osmvn.__main__ import main
 from osmvn.rules import zone_of
 
 R = Rules()
@@ -265,3 +266,26 @@ def test_failed_replace_leaves_no_temp_file(tmp_path):
     with pytest.raises(OSError):
         fix(src, dst, overwrite=True)
     assert set(tmp_path.iterdir()) == {src, dst}
+
+
+@pytest.mark.parametrize("target", ["input", "output", "hardlink"])
+def test_report_cannot_overwrite_pbf(tmp_path, capsys, target):
+    src, dst = tmp_path / "goc.osm.pbf", tmp_path / "ra.osm.pbf"
+    build(src)
+    before = src.read_bytes()
+    report = src if target == "input" else dst
+    if target == "hardlink":
+        report = tmp_path / "bao-cao.csv"
+        report.hardlink_to(src)
+    assert main(["fix", str(src), "-o", str(dst), "-f", "--report", str(report)]) == 1
+    assert "--report" in capsys.readouterr().err
+    assert src.read_bytes() == before and not dst.exists()
+
+
+def test_report_with_separate_path(tmp_path):
+    src, dst = tmp_path / "goc.osm.pbf", tmp_path / "ra.osm.pbf"
+    build(src)
+    report = tmp_path / "bao-cao.csv"
+    assert main(["fix", str(src), "-o", str(dst), "--report", str(report)]) == 0
+    assert "Đảo Phú Lâm" in report.read_text(encoding="utf-8-sig")
+    assert load(dst)["n1"][0]["name"] == "Đảo Phú Lâm"
