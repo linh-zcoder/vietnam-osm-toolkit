@@ -10,6 +10,7 @@ import osmium
 from osmium import filter as flt
 from osmium import osm
 
+INDEX_VERSION = 2  # Dựng lại chỉ mục khi cách sinh node tìm kiếm thay đổi.
 KEYS = ("place", "aeroway", "amenity", "shop", "tourism", "leisure", "historic", "office", "man_made", "natural")
 # Tachyon xếp hạng theo dân số. Số này chỉ để quần đảo đứng trước đường Hoàng Sa, Trường Sa.
 RANK = "10000000"
@@ -62,9 +63,12 @@ def build(src, dst):
         extra.append((tags, lon, lat))
     top, writer = 0, osmium.SimpleWriter(str(dst), overwrite=True)
     try:
-        plain = flt.EmptyTagFilter()
-        for o in osmium.FileProcessor(src, osm.NODE).with_filter(plain).handler_for_filtered(writer):
+        # Node không có thẻ vẫn chiếm ID, kể cả khi nó đứng cuối file.
+        for o in osmium.FileProcessor(src, osm.NODE):
             top = max(top, o.id)
+            if not o.tags:
+                writer.add_node(o)
+                continue
             name = o.tags.get("name")
             if name in labels and "place" in o.tags:
                 continue

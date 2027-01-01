@@ -132,6 +132,13 @@ def test_cli_errors_without_traceback(tmp_path, capsys, monkeypatch):
     assert "Lỗi" in capsys.readouterr().err
 
 
+def test_report_cannot_overwrite_cache(tmp_path, capsys, monkeypatch):
+    cache = str(tmp_path / "cache.osm.pbf")
+    monkeypatch.setattr("osmvn.__main__.download", lambda *a, **k: pytest.fail("không được tải trước khi kiểm tra --report"))
+    assert main(["build", "--cache", cache, "-o", str(tmp_path / "ra.osm.pbf"), "--report", cache]) == 1
+    assert "--report" in capsys.readouterr().err
+
+
 def test_stack_fetch_resumes_the_same_version_only(server, tmp_path):
     from osmvn.stack import _fetch
     dst, quiet = tmp_path / "bien.zip", lambda *_: None

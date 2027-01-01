@@ -3,6 +3,7 @@ import pytest
 from osmium.osm import mutable as m
 
 from osmvn import Provinces, Rules, check, fix
+from osmvn.__main__ import main
 from osmvn.rules import zone_of
 
 R = Rules()
@@ -80,6 +81,14 @@ def test_check_and_idempotent(fixed):
     assert {i[0] for i in check(d / "b.osm.pbf")} == {"thieu_tinh"}
     rep = fix(d / "b.osm.pbf", d / "c.osm.pbf")
     assert not rep.changes
+
+
+def test_check_province_names(fixed):
+    _, _, d = fixed
+    issues = [i for i in check(d / "a.osm.pbf") if i[0] == "ten_tinh_sai"]
+    assert len(issues) == 1 and issues[0][1] == "r32"
+    assert "Tỉnh Đồng Nai" in issues[0][2] and "Thành phố Đồng Nai" in issues[0][2]
+    assert not any(i[0] == "ten_tinh_sai" for i in check(d / "b.osm.pbf"))
 
 
 def test_ids_sorted(fixed):
@@ -243,3 +252,48 @@ def test_failure_leaves_no_partial_output(tmp_path):
     with pytest.raises(RuntimeError):
         fix(src, tmp_path / "ra.osm")
     assert list(tmp_path.iterdir()) == [src]
+
+
+@pytest.mark.parametrize("src_name", ["part-ra.osm.pbf", "goc.osm.pbf"])
+def test_fix_preserves_existing_part_file(tmp_path, src_name):
+    src, dst = tmp_path / src_name, tmp_path / "ra.osm.pbf"
+    part = tmp_path / "part-ra.osm.pbf"
+    build(src)
+    if part != src:
+        part.write_bytes(b"file khac")
+    before = part.read_bytes()
+    fix(src, dst)
+    assert part.read_bytes() == before
+    assert load(dst)["n1"][0]["name"] == "Đảo Phú Lâm"
+
+
+def test_failed_replace_leaves_no_temp_file(tmp_path):
+    src, dst = tmp_path / "goc.osm.pbf", tmp_path / "ra.osm.pbf"
+    build(src)
+    dst.mkdir()  # Không thể thay thư mục bằng file đã ghi xong.
+    with pytest.raises(OSError):
+        fix(src, dst, overwrite=True)
+    assert set(tmp_path.iterdir()) == {src, dst}
+
+
+@pytest.mark.parametrize("target", ["input", "output", "hardlink"])
+def test_report_cannot_overwrite_pbf(tmp_path, capsys, target):
+    src, dst = tmp_path / "goc.osm.pbf", tmp_path / "ra.osm.pbf"
+    build(src)
+    before = src.read_bytes()
+    report = src if target == "input" else dst
+    if target == "hardlink":
+        report = tmp_path / "bao-cao.csv"
+        report.hardlink_to(src)
+    assert main(["fix", str(src), "-o", str(dst), "-f", "--report", str(report)]) == 1
+    assert "--report" in capsys.readouterr().err
+    assert src.read_bytes() == before and not dst.exists()
+
+
+def test_report_with_separate_path(tmp_path):
+    src, dst = tmp_path / "goc.osm.pbf", tmp_path / "ra.osm.pbf"
+    build(src)
+    report = tmp_path / "bao-cao.csv"
+    assert main(["fix", str(src), "-o", str(dst), "--report", str(report)]) == 0
+    assert "Đảo Phú Lâm" in report.read_text(encoding="utf-8-sig")
+    assert load(dst)["n1"][0]["name"] == "Đảo Phú Lâm"

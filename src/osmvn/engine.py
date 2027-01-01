@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import re
+import tempfile
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -25,6 +26,10 @@ def _sea_claim(tags):
 
 
 ID_GAP = 1  # id node thêm mới = id lớn nhất trong file + 1...; giữ id nhỏ để không phình cache của planetiler/tilemaker
+
+
+def _is_province(tags):
+    return tags.get("boundary") == "administrative" and tags.get("admin_level") == "4"
 
 
 @dataclass
@@ -137,7 +142,7 @@ class Plan:
                 rep.add("cat_don_vi_hanh_chinh", f"r{rid}", f"{tags.get('name', '')}: bỏ {len(cut)} thành phần")
 
         for rid, (tags, _) in s.rels.items():
-            if tags.get("boundary") == "administrative" and tags.get("admin_level") == "4" and rid not in self.drop_rels:
+            if _is_province(tags) and rid not in self.drop_rels:
                 p, state = rules.provinces.classify(tags)
                 if state == "old":
                     self.drop_rels.add(rid)
@@ -211,35 +216,29 @@ def fix(src, dst, *, zh="sea", add_labels=True, overwrite=False):
     scan.apply_file(src)
     plan = Plan(scan, rules, report)
 
-    present = set()
     folder, name = os.path.split(dst)
-    tmp = os.path.join(folder, "part-" + name)  # giữ đuôi file để osmium biết định dạng
-    writer = osmium.SimpleWriter(tmp, overwrite=True)
-    try:
-        present = _present(src, scan, plan, rules) if add_labels else set()
-        flushed = not add_labels
+    # Ghi trong thư mục riêng cùng ổ với đích, giữ đuôi file để osmium biết định dạng.
+    with tempfile.TemporaryDirectory(dir=folder or ".") as work:
+        tmp = os.path.join(work, name)
+        with osmium.SimpleWriter(tmp) as writer:
+            present = _present(src, scan, plan, rules) if add_labels else set()
+            flushed = not add_labels
 
-        def flush():
-            for node, f in _label_nodes(rules, present, scan.max_node + 1):
-                writer.add_node(node)
-                report.add("them_nhan", f"n{node.id}", f["vi"])
+            def flush():
+                for node, f in _label_nodes(rules, present, scan.max_node + 1):
+                    writer.add_node(node)
+                    report.add("them_nhan", f"n{node.id}", f["vi"])
 
-        # Node không có thẻ được chép thẳng bằng C++, không đi qua Python.
-        plain = osmium.filter.EmptyTagFilter().enable_for(osmium.osm.NODE)
-        for obj in osmium.FileProcessor(src).with_filter(plain).handler_for_filtered(writer):
-            if not flushed and not obj.is_node():
+            # Node không có thẻ được chép thẳng bằng C++, không đi qua Python.
+            plain = osmium.filter.EmptyTagFilter().enable_for(osmium.osm.NODE)
+            for obj in osmium.FileProcessor(src).with_filter(plain).handler_for_filtered(writer):
+                if not flushed and not obj.is_node():
+                    flush()
+                    flushed = True
+                _emit(obj, writer, scan, plan, rules, report)
+            if not flushed:
                 flush()
-                flushed = True
-            _emit(obj, writer, scan, plan, rules, report)
-        if not flushed:
-            flush()
-    except BaseException:
-        writer.close()
-        if os.path.exists(tmp):
-            os.remove(tmp)
-        raise
-    writer.close()
-    os.replace(tmp, dst)
+        os.replace(tmp, dst)
     return report
 
 
@@ -311,7 +310,7 @@ def _emit(obj, writer, scan, plan, rules, report):
         new = _fix_in_zone(new, kind, oid, z, plan, rules)
     else:
         new = rules.fix_global(new)
-    if kind == "r" and tags.get("boundary") == "administrative" and tags.get("admin_level") == "4":
+    if kind == "r" and _is_province(tags):
         new, _ = rules.fix_province(new)
 
     members = None
@@ -356,6 +355,11 @@ def check(path):
             issues.append(("duong_luoi_bo", ref, tags.get("name", "")))
         if kind != "r" and rules.is_old_province_label(tags):
             issues.append(("bo_tinh_cu", ref, tags["name"]))
+        if kind == "r" and _is_province(tags) and obj.id not in plan.drop_rels:
+            fixed, _ = rules.fix_province(tags)
+            if fixed != tags:
+                changes = [f"{k}: {tags.get(k, '')} -> {v}" for k, v in fixed.items() if tags.get(k) != v]
+                issues.append(("ten_tinh_sai", ref, "; ".join(changes)))
         z = _zone(obj, kind, scan, plan)
         if z:
             labels.discard(tags.get("name:vi"))

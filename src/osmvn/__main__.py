@@ -2,9 +2,17 @@ import argparse
 import csv
 import os
 import sys
+from pathlib import Path
 
 from . import __version__, check, download, fix
 from .download import progress_printer
+
+
+def _check_report(report, src, dst):
+    path = Path(report).resolve()
+    for pbf in (Path(src), Path(dst)):
+        if path == pbf.resolve() or (path.exists() and pbf.exists() and path.samefile(pbf)):
+            raise ValueError(f"--report trùng với file dữ liệu {pbf}. Chọn file CSV khác.")
 
 
 def _map(a):
@@ -82,14 +90,18 @@ def main(argv=None):
         print(f"Lỗi: {a.output} đã có. Thêm -f để ghi đè.", file=sys.stderr)
         return 1
     try:
-        src = a.input if a.cmd == "fix" else download(a.cache, progress=progress_printer())
+        src = a.input if a.cmd == "fix" else a.cache
+        if a.report:
+            _check_report(a.report, src, a.output)
+        if a.cmd == "build":
+            src = download(src, progress=progress_printer())
         rep = fix(src, a.output, zh=a.zh, add_labels=not a.no_labels, overwrite=a.force)
+        if a.report:
+            with open(a.report, "w", newline="", encoding="utf-8-sig") as fh:
+                csv.writer(fh).writerows([("loai", "doi_tuong", "chi_tiet"), *rep.changes])
     except (OSError, RuntimeError, ValueError) as e:
         print(f"Lỗi: {e}", file=sys.stderr)
         return 1
-    if a.report:
-        with open(a.report, "w", newline="", encoding="utf-8-sig") as fh:
-            csv.writer(fh).writerows([("loai", "doi_tuong", "chi_tiet"), *rep.changes])
     for k, n in sorted(rep.counts.items()):
         print(f"{k}: {n}")
     print(f"tỉnh thành: {len(rep.provinces_found)}/34")
