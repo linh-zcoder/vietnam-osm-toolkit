@@ -2,6 +2,12 @@
 
 Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](https://semver.org/).
 
+## [Chưa phát hành]
+
+### Sửa lỗi
+
+- `fix` và `build` không còn ghi đè file có sẵn mang tên `part-<tên file đầu ra>`, kể cả khi đó là file đầu vào.
+
 ## [1.0.0] - 2026-12-31
 
 Bản phát hành đầu tiên.

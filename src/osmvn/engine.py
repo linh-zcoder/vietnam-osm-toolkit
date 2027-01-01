@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import re
+import tempfile
 from collections import Counter
 from dataclasses import dataclass, field
 
@@ -211,35 +212,29 @@ def fix(src, dst, *, zh="sea", add_labels=True, overwrite=False):
     scan.apply_file(src)
     plan = Plan(scan, rules, report)
 
-    present = set()
     folder, name = os.path.split(dst)
-    tmp = os.path.join(folder, "part-" + name)  # giữ đuôi file để osmium biết định dạng
-    writer = osmium.SimpleWriter(tmp, overwrite=True)
-    try:
-        present = _present(src, scan, plan, rules) if add_labels else set()
-        flushed = not add_labels
+    # Ghi trong thư mục riêng cùng ổ với đích, giữ đuôi file để osmium biết định dạng.
+    with tempfile.TemporaryDirectory(dir=folder or ".") as work:
+        tmp = os.path.join(work, name)
+        with osmium.SimpleWriter(tmp) as writer:
+            present = _present(src, scan, plan, rules) if add_labels else set()
+            flushed = not add_labels
 
-        def flush():
-            for node, f in _label_nodes(rules, present, scan.max_node + 1):
-                writer.add_node(node)
-                report.add("them_nhan", f"n{node.id}", f["vi"])
+            def flush():
+                for node, f in _label_nodes(rules, present, scan.max_node + 1):
+                    writer.add_node(node)
+                    report.add("them_nhan", f"n{node.id}", f["vi"])
 
-        # Node không có thẻ được chép thẳng bằng C++, không đi qua Python.
-        plain = osmium.filter.EmptyTagFilter().enable_for(osmium.osm.NODE)
-        for obj in osmium.FileProcessor(src).with_filter(plain).handler_for_filtered(writer):
-            if not flushed and not obj.is_node():
+            # Node không có thẻ được chép thẳng bằng C++, không đi qua Python.
+            plain = osmium.filter.EmptyTagFilter().enable_for(osmium.osm.NODE)
+            for obj in osmium.FileProcessor(src).with_filter(plain).handler_for_filtered(writer):
+                if not flushed and not obj.is_node():
+                    flush()
+                    flushed = True
+                _emit(obj, writer, scan, plan, rules, report)
+            if not flushed:
                 flush()
-                flushed = True
-            _emit(obj, writer, scan, plan, rules, report)
-        if not flushed:
-            flush()
-    except BaseException:
-        writer.close()
-        if os.path.exists(tmp):
-            os.remove(tmp)
-        raise
-    writer.close()
-    os.replace(tmp, dst)
+        os.replace(tmp, dst)
     return report
 
 

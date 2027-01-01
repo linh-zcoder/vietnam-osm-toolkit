@@ -243,3 +243,25 @@ def test_failure_leaves_no_partial_output(tmp_path):
     with pytest.raises(RuntimeError):
         fix(src, tmp_path / "ra.osm")
     assert list(tmp_path.iterdir()) == [src]
+
+
+@pytest.mark.parametrize("src_name", ["part-ra.osm.pbf", "goc.osm.pbf"])
+def test_fix_preserves_existing_part_file(tmp_path, src_name):
+    src, dst = tmp_path / src_name, tmp_path / "ra.osm.pbf"
+    part = tmp_path / "part-ra.osm.pbf"
+    build(src)
+    if part != src:
+        part.write_bytes(b"file khac")
+    before = part.read_bytes()
+    fix(src, dst)
+    assert part.read_bytes() == before
+    assert load(dst)["n1"][0]["name"] == "Đảo Phú Lâm"
+
+
+def test_failed_replace_leaves_no_temp_file(tmp_path):
+    src, dst = tmp_path / "goc.osm.pbf", tmp_path / "ra.osm.pbf"
+    build(src)
+    dst.mkdir()  # Không thể thay thư mục bằng file đã ghi xong.
+    with pytest.raises(OSError):
+        fix(src, dst, overwrite=True)
+    assert set(tmp_path.iterdir()) == {src, dst}
