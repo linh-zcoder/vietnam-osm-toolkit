@@ -61,6 +61,20 @@ Sửa một file có sẵn. File đầu vào không bị thay đổi.
 
 Tìm những chỗ còn sai. In mỗi lỗi một dòng, thoát mã 0 khi đạt, mã 1 khi còn lỗi và mã 2 khi không đọc được file, nên dùng được trong CI.
 
+Thêm `--json` để in một đối tượng JSON ra stdout. Lệnh sau lưu kết quả vào file riêng cho CI.
+
+```bash
+osmvn check vietnam.osm.pbf --json > kiem-tra.json
+```
+
+| Mã thoát | Ví dụ kết quả |
+|---|---|
+| 0 | `{"ok": true, "count": 0, "issues": []}` |
+| 1 | `{"ok": false, "count": 1, "issues": [{"code": "bo_tinh_cu", "object": "n7", "detail": "Kon Tum"}]}` |
+| 2 | `{"ok": false, "error": "…"}` |
+
+`count` là số lỗi. Mỗi phần tử trong `issues` có mã lỗi `code`, ID đối tượng OSM `object` và chi tiết `detail`. Nếu lỗi áp dụng cho cả file, chẳng hạn thiếu một tỉnh, `object` là `null`. Khi không đọc được file, `error` chứa thông báo lỗi.
+
 ## Đọc file báo cáo
 
 CSV có ba cột: loại, đối tượng OSM (`n` là node, `w` là way, `r` là relation) và chi tiết.

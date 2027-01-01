@@ -2,6 +2,12 @@
 
 Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](https://semver.org/).
 
+## [Chưa phát hành]
+
+### Thêm
+
+- `osmvn check FILE --json` in kết quả kiểm tra dưới dạng JSON cho ứng dụng và CI, giữ nguyên mã thoát.
+
 ## [1.0.0] - 2026-12-31
 
 Bản phát hành đầu tiên.

@@ -45,6 +45,7 @@ osmvn --version
 ```bash
 osmvn build -o vietnam.osm.pbf    # download from Geofabrik and fix
 osmvn check vietnam.osm.pbf       # prints "Đạt" (pass), exits with 1 if errors remain, 2 if unreadable
+osmvn check vietnam.osm.pbf --json > check.json  # machine-readable report, same exit codes
 
 # Fix a file you already have, and log every change
 osmvn fix vietnam-latest.osm.pbf -o vietnam-fixed.osm.pbf --report changes.csv

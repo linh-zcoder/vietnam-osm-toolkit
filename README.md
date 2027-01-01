@@ -68,6 +68,8 @@ osmvn build -o vietnam.osm.pbf
 osmvn check vietnam.osm.pbf
 ```
 
+Để lưu kết quả cho CI, dùng [`osmvn check vietnam.osm.pbf --json > kiem-tra.json`](docs/huong-dan.md#osmvn-check-file).
+
 Khi `build` xong, bạn sẽ thấy bảng tóm tắt như thế này. Số liệu lấy từ file Geofabrik ngày 31/12/2026:
 
 ```text
