@@ -75,7 +75,7 @@ CSV có ba cột: loại, đối tượng OSM (`n` là node, `w` là way, `r` l�
 | `bo_duong_luoi_bo` | Xoá đối tượng mang tên đường lưỡi bò |
 | `bo_tinh_cu` | Xoá ranh giới hoặc nhãn của tỉnh đã sáp nhập |
 
-`check` dùng thêm: `ten_sai_trong_vung`, `ten_bien_sai`, `duong_luoi_bo`, `thieu_tinh`, `thieu_quan_dao`.
+`check` còn dùng `ten_sai_trong_vung`, `ten_bien_sai`, `duong_luoi_bo`, `thieu_tinh`, `thieu_quan_dao` và `ten_tinh_sai`. Với `ten_tinh_sai`, lệnh in ID relation và các thẻ tên cấp tỉnh mà `fix` sẽ sửa.
 
 Để xem một đối tượng trên OSM, đổi `r2833102` thành `https://www.openstreetmap.org/relation/2833102`.
 

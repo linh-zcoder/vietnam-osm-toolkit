@@ -28,6 +28,10 @@ def _sea_claim(tags):
 ID_GAP = 1  # id node thêm mới = id lớn nhất trong file + 1...; giữ id nhỏ để không phình cache của planetiler/tilemaker
 
 
+def _is_province(tags):
+    return tags.get("boundary") == "administrative" and tags.get("admin_level") == "4"
+
+
 @dataclass
 class Report:
     counts: Counter = field(default_factory=Counter)
@@ -138,7 +142,7 @@ class Plan:
                 rep.add("cat_don_vi_hanh_chinh", f"r{rid}", f"{tags.get('name', '')}: bỏ {len(cut)} thành phần")
 
         for rid, (tags, _) in s.rels.items():
-            if tags.get("boundary") == "administrative" and tags.get("admin_level") == "4" and rid not in self.drop_rels:
+            if _is_province(tags) and rid not in self.drop_rels:
                 p, state = rules.provinces.classify(tags)
                 if state == "old":
                     self.drop_rels.add(rid)
@@ -306,7 +310,7 @@ def _emit(obj, writer, scan, plan, rules, report):
         new = _fix_in_zone(new, kind, oid, z, plan, rules)
     else:
         new = rules.fix_global(new)
-    if kind == "r" and tags.get("boundary") == "administrative" and tags.get("admin_level") == "4":
+    if kind == "r" and _is_province(tags):
         new, _ = rules.fix_province(new)
 
     members = None
@@ -351,6 +355,11 @@ def check(path):
             issues.append(("duong_luoi_bo", ref, tags.get("name", "")))
         if kind != "r" and rules.is_old_province_label(tags):
             issues.append(("bo_tinh_cu", ref, tags["name"]))
+        if kind == "r" and _is_province(tags) and obj.id not in plan.drop_rels:
+            fixed, _ = rules.fix_province(tags)
+            if fixed != tags:
+                changes = [f"{k}: {tags.get(k, '')} -> {v}" for k, v in fixed.items() if tags.get(k) != v]
+                issues.append(("ten_tinh_sai", ref, "; ".join(changes)))
         z = _zone(obj, kind, scan, plan)
         if z:
             labels.discard(tags.get("name:vi"))

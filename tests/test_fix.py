@@ -83,6 +83,14 @@ def test_check_and_idempotent(fixed):
     assert not rep.changes
 
 
+def test_check_province_names(fixed):
+    _, _, d = fixed
+    issues = [i for i in check(d / "a.osm.pbf") if i[0] == "ten_tinh_sai"]
+    assert len(issues) == 1 and issues[0][1] == "r32"
+    assert "Tỉnh Đồng Nai" in issues[0][2] and "Thành phố Đồng Nai" in issues[0][2]
+    assert not any(i[0] == "ten_tinh_sai" for i in check(d / "b.osm.pbf"))
+
+
 def test_ids_sorted(fixed):
     _, _, d = fixed
     ids = [o.id for o in osmium.FileProcessor(str(d / "b.osm.pbf")) if o.is_node()]
