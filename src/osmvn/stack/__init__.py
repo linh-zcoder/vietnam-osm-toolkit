@@ -140,7 +140,7 @@ class Stack:
             self._step("tiles", [key, _tag("tiles"), self.bbox, SCHEMA_SHA], OUTPUTS["tiles"],
                        "Tạo tile bằng Martin", lambda out: self._tiles(data, out))
         if "search" in steps:
-            self._step("search", [key, _tag("search")], OUTPUTS["search"],
+            self._step("search", [key, _tag("search"), searchdata.INDEX_VERSION], OUTPUTS["search"],
                        "Tạo chỉ mục tìm kiếm bằng Tachyon", lambda out: self._search(data, out))
         if "route" in steps:
             self._step("route", [key, _tag("route")], OUTPUTS["route"],

@@ -9,6 +9,7 @@ Theo [Keep a Changelog](https://keepachangelog.com/) và [Semantic Versioning](h
 - `fix` và `build` không còn ghi đè file có sẵn mang tên `part-<tên file đầu ra>`, kể cả khi đó là file đầu vào.
 - Chặn `--report` trùng với file đầu vào, đầu ra hoặc bản gốc lưu bằng `--cache` trước khi tải và sửa dữ liệu.
 - `check` báo `ten_tinh_sai` khi tên trên ranh giới cấp tỉnh chưa khớp với kết quả của `fix`.
+- Tính cả node không có thẻ khi cấp ID cho địa điểm tìm kiếm. Lần dựng đầu tiên sau khi nâng cấp sẽ tạo lại chỉ mục tìm kiếm cũ.
 
 ## [1.0.0] - 2026-12-31
 

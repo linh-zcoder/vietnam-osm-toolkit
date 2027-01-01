@@ -199,6 +199,28 @@ def test_search_data(tmp_path):
     assert {"Hoàng Sa", "Trường Sa", "Đảo Phú Lâm"} <= set(names)
 
 
+def test_search_ids_include_nodes_without_tags(tmp_path):
+    src, dst = tmp_path / "a.osm.pbf", tmp_path / "b.osm.pbf"
+    with osmium.SimpleWriter(str(src)) as w:
+        w.add_node(m.Node(id=1, version=1, location=(105.85, 21.02), tags={"place": "city", "name": "Hà Nội"}))
+        w.add_node(m.Node(id=1001, version=1, location=(105.86, 21.03)))
+    searchdata.build(str(src), dst)
+    ids = [o.id for o in osmium.FileProcessor(str(dst), osmium.osm.NODE)]
+    assert ids[:2] == [1, 1001] and len(ids) > 2
+    assert ids == sorted(set(ids))
+
+
+def test_old_search_cache_is_rebuilt_once(env):
+    root, docker, pbf = env
+    stack = S.Stack(root)
+    data = stack.data(pbf, False)
+    stack._step("search", [stack._sig(data), S._tag("search")], S.OUTPUTS["search"],
+                "Chỉ mục cũ", lambda out: out.write_bytes(b"cu"))
+    stack.build(data, ["search"])
+    stack.build(data, ["search"])
+    assert docker.services() == ["search"]
+
+
 def test_dockerfile_uses_same_versions():
     from pathlib import Path
     text = (Path(__file__).parents[1] / "Dockerfile").read_text(encoding="utf-8")
